@@ -1,0 +1,38 @@
+:host { flex: 1; display: flex; }
+
+.lado {
+  width: 400px; flex: none; padding: 34px 32px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--app-lateral); color: var(--texto-sobre-oscuro);
+  --marca-sufijo: var(--acento);
+}
+.lugar p { margin: 0; }
+.local { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 44px; letter-spacing: -0.02em; line-height: 1.05; }
+.caja { margin-top: 6px !important; font-size: 16px; color: var(--texto-suave-sobre-oscuro); }
+.pildora { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600; background: var(--estado-ok-fondo); color: var(--estado-ok); }
+.punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+.formulario { flex: 1; display: grid; place-items: center; background: var(--fondo-claro); }
+.tarjeta {
+  width: 360px; padding: 28px; border-radius: 20px; background: var(--fondo-blanco);
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.3), 0 0 0 1px var(--borde-claro);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.titulo { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 26px; letter-spacing: -0.02em; }
+small { display: block; font-size: 12px; color: var(--texto-suave); margin-bottom: 10px; }
+.campo { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--texto-suave); margin-bottom: 8px; }
+.campo b { height: 42px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  color: var(--texto); box-shadow: inset 0 0 0 1px var(--borde-claro); transition: box-shadow 200ms ease; }
+.campo.foco b { box-shadow: inset 0 0 0 2px var(--app-primario), 0 0 0 4px color-mix(in oklab, var(--acento) 35%, transparent); }
+.campo .puntos { font-size: 18px; letter-spacing: 0.12em; }
+.cursor { display: inline-block; width: 1.5px; height: 18px; margin-left: 2px; background: var(--texto); animation: parpadeo 1s steps(1) infinite; }
+@keyframes parpadeo { 50% { opacity: 0; } }
+
+.boton { height: 46px; margin-top: 6px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 700; background: var(--app-primario); color: var(--texto-sobre-app-primario);
+  transition: opacity 200ms ease, transform 160ms ease; }
+.boton.deshabilitado { opacity: 0.35; }
+.boton.presionado { transform: scale(0.97); }
+.giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: currentColor; animation: girar 0.9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }

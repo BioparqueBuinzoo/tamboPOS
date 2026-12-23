@@ -1,0 +1,69 @@
+/*
+  tamboPOS · Tokens semánticos (no editar por empresa)
+  =====================================================
+  Los componentes SOLO usan estas variables. Cada empresa las redefine en
+  src/tema/<empresa>/tema.css a partir de su paleta de marca.
+  Los valores de aquí son neutros y sirven de respaldo si a un tema le falta alguno.
+  Guía completa: docs/Tema-y-marca.md
+*/
+:root {
+  /* Superficies oscuras (cabecera, recorrido del día, «Lo que hace», cierre) */
+  --fondo-oscuro: #10201c;
+  --fondo-oscuro-profundo: #0a1714;
+  --superficie-oscura: #182c27;
+  --borde-oscuro: rgb(255 255 255 / 0.1);
+  --texto-sobre-oscuro: #ffffff;
+  --texto-suave-sobre-oscuro: #b9c6c1;
+
+  /* Acento: botón principal sobre oscuro, etiquetas, avance del recorrido */
+  --acento: #9bc25a;
+  --acento-hover: #b5d47f;
+  --texto-sobre-acento: #10201c;
+  /* Acento legible sobre fondos claros (enlaces, etiquetas) */
+  --acento-sobre-claro: #44620f;
+
+  /* Superficies claras */
+  --fondo-claro: #f6f8f2;
+  --fondo-blanco: #ffffff;
+  --fondo-destacado-claro: #e9f0d6; /* paneles de ejemplo sobre fondo claro */
+  --borde-claro: #dfe5dc;
+  --texto: #13201b;
+  --texto-suave: #56635d;
+
+  /* Pantallas de la caja (maquetas) */
+  --app-lateral: #10201c;
+  --app-primario: #1e3b2f;
+  --texto-sobre-app-primario: #ffffff;
+  --app-seleccion: #e6efd6;
+
+  /* Estados: acompañar siempre con texto o símbolo */
+  --estado-ok: #3d5a00;
+  --estado-ok-fondo: #eef6d6;
+  --estado-aviso: #7a5200;
+  --estado-aviso-fondo: #fdf1d8;
+  --estado-error: #a3361b;
+  --estado-error-fondo: #fbeee9;
+  --estado-info: #2f6ea8;
+
+  /* Colores de categoría para las fichas de producto (6) */
+  --categoria-1: #f3e3a8;
+  --categoria-2: #f6d9b4;
+  --categoria-3: #dbe5b2;
+  --categoria-4: #cfe0f0;
+  --categoria-5: #e0d9ef;
+  --categoria-6: #f4cfc8;
+
+  /* Letras */
+  --fuente-titulo: system-ui, sans-serif;
+  --fuente-texto: system-ui, sans-serif;
+  --peso-titulo: 700;
+  --tracking-titulo: -0.035em;
+
+  /* Forma y movimiento */
+  --radio-chico: 8px;
+  --radio: 12px;
+  --radio-panel: 16px;
+  --radio-grande: 24px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ancho-max: 76rem;
+}

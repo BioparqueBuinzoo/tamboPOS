@@ -1,0 +1,1346 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "tamboPOS · Beneficios de caja",
+    "version": "0.3.0",
+    "description": "Borrador interno para homologación. Ninguna de estas rutas pertenece al motor instalado. La autoridad de sesión y los plazos deben acordarse. El servidor valida cuenta, operador y ámbito, y calcula importes. Los datos son ficticios. No cubre el canje de productos ya pagados ni las API de Getnet."
+  },
+  "servers": [
+    {
+      "url": "https://pos.example.invalid",
+      "description": "Ejemplo sin servicio real"
+    }
+  ],
+  "security": [
+    {
+      "SesionInterna": []
+    }
+  ],
+  "paths": {
+    "/v1/beneficios/consultas": {
+      "post": {
+        "operationId": "consultar",
+        "summary": "Consultar un beneficio sin gastar cupo",
+        "description": "Resolver cuenta, titular, líneas, vigencia y sucursal en el servidor. Una consulta puede devolver cero o varias opciones. La referencia de ticket debe provenir de una validación confiable.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cotizacion"
+                },
+                "example": {
+                  "cotizacion_id": "Q-01",
+                  "vence_en": "2026-12-19T15:32:00-03:00",
+                  "resultado": "DISPONIBLE",
+                  "opciones": [
+                    {
+                      "beneficio_id": "B-42",
+                      "nombre": "Alimentación de prueba",
+                      "porcentaje": 30,
+                      "usos_disponibles": 1,
+                      "descuento_clp": 3000,
+                      "neto_clp": 7000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Consulta"
+              },
+              "example": {
+                "local_id": "LOCAL-DEMO",
+                "caja_id": "CAJA-1",
+                "cuenta_id": "C-80",
+                "version_cuenta": 2,
+                "identificacion": {
+                  "tipo": "CODIGO",
+                  "valor": "DEMO-42"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas": {
+      "post": {
+        "operationId": "reservar",
+        "summary": "Reservar un uso para una cuenta",
+        "description": "Revalidar cotización, cobertura y versión. Verificar y ocupar el cupo de forma atómica. Una sola reserva activa para la misma cuenta y beneficio. El plazo de expiración previa al pago queda por acordar.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "RESERVADA",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitarReserva"
+              },
+              "example": {
+                "local_id": "LOCAL-DEMO",
+                "caja_id": "CAJA-1",
+                "cuenta_id": "C-80",
+                "version_cuenta": 2,
+                "cotizacion_id": "Q-01",
+                "beneficio_id": "B-42"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}": {
+      "get": {
+        "operationId": "estadoReserva",
+        "summary": "Recuperar el estado al reconectar",
+        "description": "El estado de la reserva no reemplaza la conciliación del cobro con el adquirente.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "EN_PAGO",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}/iniciar-pago": {
+      "post": {
+        "operationId": "iniciarPago",
+        "summary": "Proteger la reserva antes del cobro",
+        "description": "Solo desde RESERVADA y con el importe recalculado. Proteger antes de enviar a Getnet o registrar el efectivo. Un pago incierto impide liberar por tiempo. Ejemplo de pago total.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          },
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "EN_PAGO",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Proteger"
+              },
+              "example": {
+                "intento_id": "P-81",
+                "canal": "GETNET_C2C",
+                "version_cuenta": 2,
+                "neto_clp": 7000
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}/confirmar": {
+      "post": {
+        "operationId": "confirmar",
+        "summary": "Registrar el uso de una venta saldada",
+        "description": "Solo desde EN_PAGO. Comprobar el cierre del POS y el descuento efectivo en servidor. Registrar una ejecución aun cuando el DTE esté pendiente. Las repeticiones de la venta devuelven el mismo uso.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          },
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "CONFIRMADA",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmar"
+              },
+              "example": {
+                "venta_id": "V-9",
+                "intento_id": "P-81",
+                "cuenta_id": "C-80",
+                "version_cuenta": 2,
+                "cajero_id": "OPERADOR-DEMO",
+                "bruto_clp": 10000,
+                "descuento_clp": 3000,
+                "neto_clp": 7000
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}/liberar": {
+      "post": {
+        "operationId": "liberar",
+        "summary": "Liberar antes del cobro o tras rechazo verificado",
+        "description": "Rechazar ante cobro incierto o confirmado. Los motivos de abandono y cambio requieren comprobar que no hubo cobro ni pago parcial. Rama alternativa a confirmar.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          },
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "LIBERADA",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Liberar"
+              },
+              "example": {
+                "motivo": "RECHAZO_DEFINITIVO",
+                "evidencia_id": "EV-2"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}/revertir": {
+      "post": {
+        "operationId": "revertir",
+        "summary": "Registrar una devolución autorizada",
+        "description": "Conservar venta original y ajuste único. Validar permisos y evidencia. No restituir el cupo sin política acordada. Devoluciones parciales pendientes de definición.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          },
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "REVERTIDA",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reversion"
+              },
+              "example": {
+                "venta_id": "V-9",
+                "ajuste_id": "AJ-70",
+                "autorizacion_id": "AUT-01",
+                "motivo": "Devolución total de laboratorio"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/beneficios/reservas/{reserva_id}/documento": {
+      "put": {
+        "operationId": "vincularDocumento",
+        "summary": "Vincular el documento tributario",
+        "description": "Vincular a una venta confirmada sin incrementar usos. Repetir el mismo documento no altera el registro. Resolver colisiones y documentos rectificatorios por separado.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReservaId"
+          },
+          {
+            "$ref": "#/components/parameters/Clave"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                },
+                "example": {
+                  "reserva_id": "R-50",
+                  "cuenta_id": "C-80",
+                  "beneficio_id": "B-42",
+                  "estado": "CONFIRMADA",
+                  "descuento_clp": 3000,
+                  "neto_clp": 7000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad de servicio inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Local, perfil o acción sin permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referencia desconocida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de saldo, versión, clave o estado. Recuperar el intento original.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos incompatibles con la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio sin verificación disponible. No asumir autorización ni rechazo del cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VincularDocumento"
+              },
+              "example": {
+                "venta_id": "V-9",
+                "documento": {
+                  "empresa_id": "EMPRESA-DEMO",
+                  "tipo": "39",
+                  "folio": "000091"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Consulta": {
+        "type": "object",
+        "properties": {
+          "local_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caja_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cuenta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version_cuenta": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "identificacion": {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "RUT",
+                  "CODIGO",
+                  "REFERENCIA_TICKD"
+                ]
+              },
+              "valor": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Proteger en tránsito y excluir del registro de diagnóstico."
+              }
+            },
+            "required": [
+              "tipo",
+              "valor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "local_id",
+          "caja_id",
+          "cuenta_id",
+          "version_cuenta",
+          "identificacion"
+        ],
+        "additionalProperties": false
+      },
+      "Alternativa": {
+        "type": "object",
+        "properties": {
+          "beneficio_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "porcentaje": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "descuento_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          },
+          "neto_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          },
+          "usos_disponibles": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Nulo cuando no existe límite."
+          }
+        },
+        "required": [
+          "beneficio_id",
+          "nombre",
+          "porcentaje",
+          "descuento_clp",
+          "neto_clp",
+          "usos_disponibles"
+        ],
+        "additionalProperties": false
+      },
+      "Cotizacion": {
+        "type": "object",
+        "properties": {
+          "cotizacion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vence_en": {
+            "type": "string",
+            "minLength": 1,
+            "format": "date-time"
+          },
+          "resultado": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "DISPONIBLE",
+              "PENDIENTE_VALIDACION",
+              "SIN_BENEFICIO",
+              "AGOTADO",
+              "FUERA_DE_VIGENCIA",
+              "LOCAL_NO_HABILITADO",
+              "SIN_VERIFICAR"
+            ]
+          },
+          "opciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alternativa"
+            }
+          }
+        },
+        "required": [
+          "cotizacion_id",
+          "vence_en",
+          "resultado",
+          "opciones"
+        ],
+        "additionalProperties": false
+      },
+      "SolicitarReserva": {
+        "type": "object",
+        "properties": {
+          "cotizacion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beneficio_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "local_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caja_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cuenta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version_cuenta": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "cotizacion_id",
+          "beneficio_id",
+          "local_id",
+          "caja_id",
+          "cuenta_id",
+          "version_cuenta"
+        ],
+        "additionalProperties": false
+      },
+      "Proteger": {
+        "type": "object",
+        "properties": {
+          "intento_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canal": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "GETNET_APP_TO_APP",
+              "GETNET_C2C",
+              "POINT",
+              "EFECTIVO",
+              "OTRO"
+            ]
+          },
+          "version_cuenta": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "neto_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          }
+        },
+        "required": [
+          "intento_id",
+          "canal",
+          "version_cuenta",
+          "neto_clp"
+        ],
+        "additionalProperties": false
+      },
+      "Confirmar": {
+        "type": "object",
+        "properties": {
+          "venta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intento_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cuenta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version_cuenta": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cajero_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bruto_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          },
+          "descuento_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          },
+          "neto_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          }
+        },
+        "required": [
+          "venta_id",
+          "intento_id",
+          "cuenta_id",
+          "version_cuenta",
+          "cajero_id",
+          "bruto_clp",
+          "descuento_clp",
+          "neto_clp"
+        ],
+        "additionalProperties": false
+      },
+      "Liberar": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "RECHAZO_DEFINITIVO",
+              "ABANDONO_SIN_COBRO",
+              "CAMBIO_DE_CUENTA_SIN_COBRO"
+            ]
+          },
+          "evidencia_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "motivo",
+          "evidencia_id"
+        ],
+        "additionalProperties": false
+      },
+      "Reversion": {
+        "type": "object",
+        "properties": {
+          "venta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ajuste_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autorizacion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "venta_id",
+          "ajuste_id",
+          "autorizacion_id",
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "VincularDocumento": {
+        "type": "object",
+        "properties": {
+          "venta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documento": {
+            "type": "object",
+            "properties": {
+              "empresa_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tipo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "folio": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "empresa_id",
+              "tipo",
+              "folio"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "venta_id",
+          "documento"
+        ],
+        "additionalProperties": false
+      },
+      "Estado": {
+        "type": "object",
+        "properties": {
+          "reserva_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cuenta_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beneficio_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estado": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "RESERVADA",
+              "EN_PAGO",
+              "CONFIRMADA",
+              "LIBERADA",
+              "VENCIDA",
+              "REVERTIDA"
+            ]
+          },
+          "descuento_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          },
+          "neto_clp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pesos chilenos. Verificar contra la cuenta en el servicio."
+          }
+        },
+        "required": [
+          "reserva_id",
+          "cuenta_id",
+          "beneficio_id",
+          "estado",
+          "descuento_clp",
+          "neto_clp"
+        ],
+        "additionalProperties": false
+      },
+      "Problema": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mensaje": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {
+      "Clave": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Una clave por acción. Repetir la misma clave y contenido recupera el resultado. Con contenido distinto, devolver conflicto."
+      },
+      "ReservaId": {
+        "name": "reserva_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "securitySchemes": {
+      "SesionInterna": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opción propuesta para servicio interno. Ajustar al esquema de autenticación aprobado por TI."
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+/* Comandas impresas: pared de cocina, riel con papeles y la impresora de la estación. */
+:host { display: block; flex: 1; min-height: 0; }
+
+.pared {
+  position: relative; height: 100%; overflow: hidden;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--fondo-oscuro);
+}
+
+/* Riel metálico */
+.riel { position: absolute; left: 18px; right: 18px; top: 22px; height: 16px; border-radius: 4px;
+  background: linear-gradient(#d9ddd8, #9da49f 55%, #7d847f); box-shadow: 0 6px 12px -4px rgb(0 0 0 / 0.5); }
+.riel span { position: absolute; inset: 6px 8px auto; height: 2px; border-radius: 2px; background: rgb(0 0 0 / 0.18); }
+
+.colgadas { position: absolute; left: 30px; top: 30px; display: flex; gap: 20px; align-items: flex-start; }
+.colgada { position: relative; width: 234px; transform-origin: 50% 0; }
+.colgada:nth-child(1) { transform: rotate(-1.4deg); }
+.colgada:nth-child(2) { transform: rotate(0.9deg) translateY(2px); }
+.colgada:nth-child(3) { transform: rotate(-0.6deg); }
+.pinza { position: absolute; z-index: 1; left: 50%; top: -6px; width: 46px; height: 14px; transform: translateX(-50%);
+  border-radius: 3px; background: linear-gradient(#5d6560, #3c433f); box-shadow: 0 2px 4px rgb(0 0 0 / 0.4); }
+
+/* Papel térmico con borde dentado abajo */
+.papel {
+  --papel: #fffdf6;
+  position: relative;
+  padding: 18px 14px 20px;
+  background: var(--papel);
+  color: #1d1d1b;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 12.5px; line-height: 1.5; text-transform: uppercase;
+  box-shadow: 0 14px 22px -10px rgb(0 0 0 / 0.55);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+.papel p { margin: 0; }
+.papel b { font-weight: 700; }
+.papel hr { border: 0; border-top: 1.5px dashed #9a9a92; margin: 7px 0; }
+.centro { text-align: center; }
+.chico { font-size: 10px; color: #6b6b63; }
+.fila { display: flex; justify-content: space-between; gap: 8px; }
+.fila.grande { font-size: 17px; }
+.item { display: grid; grid-template-columns: 24px 1fr; margin-top: 3px !important; }
+.nota { padding-left: 24px; color: #44443e; }
+
+/* Impresora con la comanda saliendo */
+.impresora { position: absolute; right: 22px; bottom: 26px; width: 236px; display: flex; flex-direction: column; align-items: center; }
+.salida { width: 206px; height: 360px; overflow: hidden; display: flex; align-items: flex-end; margin-bottom: -6px; }
+.saliendo { width: 100%; animation: imprimir 3.2s cubic-bezier(0.3, 0.6, 0.4, 1) 0.4s both; }
+@keyframes imprimir { from { transform: translateY(100%); } }
+.cuerpo-impresora {
+  position: relative; width: 236px; height: 104px; border-radius: 16px 16px 12px 12px;
+  background: linear-gradient(#f1f2ee, #cfd3cd); box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.6), inset 0 -6px 0 rgb(0 0 0 / 0.08);
+  display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px 14px;
+}
+.ranura { position: absolute; top: 4px; left: 14px; right: 14px; height: 8px; border-radius: 99px; background: #2b302d; }
+.luz { width: 9px; height: 9px; border-radius: 50%; background: var(--acento); box-shadow: 0 0 10px var(--acento); animation: luz 1s ease-in-out infinite; }
+@keyframes luz { 50% { opacity: 0.35; } }
+.cuerpo-impresora small { display: block; font-size: 11px; font-weight: 600; color: #4b524d; }

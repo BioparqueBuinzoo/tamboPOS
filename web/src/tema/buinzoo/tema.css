@@ -1,0 +1,84 @@
+/*
+  Tema: Bioparque Buinzoo
+  =======================
+  Origen: buinzoo-web (src/styles/global.css y docs/bioparque/diseno-bioparque.md),
+  manual de marca del 2026-10-04 (copias en docs/referencias/marca-buinzoo/).
+
+  1) Paleta de marca: valores tal como vienen del manual (--marca-*).
+  2) Asignación: qué color de marca cumple cada función de tamboPOS (tokens de src/tema/base.css).
+  Para otra empresa: copiar esta carpeta, cambiar la paleta y revisar la asignación.
+*/
+
+@font-face {
+  font-family: 'Grold Rounded';
+  src: url('/tema/buinzoo/grold-rounded-bold.otf') format('opentype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* 1) Paleta de marca ---------------------------------------------------- */
+  --marca-selva: #19402b;       /* primario · Pantone 19-6350 TCX Formal Garden */
+  --marca-lima: #adc863;        /* primario · Pantone 14-0446 TCX Tender Shoots */
+  --marca-bosque: #003c33;      /* verde de cabecera y pie (padrinos.buinzoo.cl) */
+  --marca-bosque-2: #00302a;
+  --marca-lima-claro: #dbe5b2;  /* complementarios del manual */
+  --marca-claro: #f7f9ed;
+  --marca-papel: #fef6e3;
+  --marca-amarillo: #f0c263;
+  --marca-durazno: #f8dcb0;
+  --marca-verde: #5e9d61;
+  --marca-azul: #478cc9;
+  --marca-morado: #6f5d9f;
+  --marca-coral: #dc6f5e;
+  --marca-naranjo: #e0833a;     /* en buinzoo.cl es SOLO «Comprar entradas»: tamboPOS no lo usa */
+  --marca-lima-tinta: #4a6a12;  /* derivado: lima legible sobre blanco (6,3:1) */
+  --marca-tinta: #13261c;       /* derivado: texto */
+  --marca-musgo: #55665b;       /* derivado: texto secundario */
+
+  /* 2) Asignación a tamboPOS ---------------------------------------------- */
+  --fondo-oscuro: var(--marca-bosque);
+  --fondo-oscuro-profundo: #002621;
+  --superficie-oscura: color-mix(in oklab, var(--marca-bosque), white 7%);
+  --borde-oscuro: rgb(219 229 178 / 0.14);
+  --texto-sobre-oscuro: #ffffff;
+  --texto-suave-sobre-oscuro: color-mix(in oklab, var(--marca-lima-claro), var(--marca-bosque) 22%);
+
+  --acento: var(--marca-lima);
+  --acento-hover: color-mix(in oklab, var(--marca-lima), white 22%);
+  --texto-sobre-acento: var(--marca-tinta);
+  --acento-sobre-claro: var(--marca-lima-tinta);
+
+  --fondo-claro: var(--marca-claro);
+  --fondo-blanco: #ffffff;
+  --fondo-destacado-claro: color-mix(in oklab, var(--marca-lima-claro) 55%, var(--marca-claro));
+  --borde-claro: color-mix(in oklab, var(--marca-tinta) 12%, white);
+  --texto: var(--marca-tinta);
+  --texto-suave: var(--marca-musgo);
+
+  --app-lateral: var(--marca-bosque);
+  --app-primario: var(--marca-selva);
+  --texto-sobre-app-primario: #ffffff;
+  --app-seleccion: color-mix(in oklab, var(--marca-lima-claro) 70%, white);
+
+  --estado-ok: #3d4f00;
+  --estado-ok-fondo: #eef6d6;
+  --estado-aviso: #7a5200;
+  --estado-aviso-fondo: #fdf1d8;
+  --estado-error: #a3361b;
+  --estado-error-fondo: #fbeee9;
+  --estado-info: var(--marca-azul);
+
+  --categoria-1: color-mix(in oklab, var(--marca-amarillo) 55%, white);
+  --categoria-2: var(--marca-durazno);
+  --categoria-3: var(--marca-lima-claro);
+  --categoria-4: color-mix(in oklab, var(--marca-azul) 30%, white);
+  --categoria-5: color-mix(in oklab, var(--marca-morado) 28%, white);
+  --categoria-6: color-mix(in oklab, var(--marca-coral) 35%, white);
+
+  --fuente-titulo: 'Grold Rounded', 'Work Sans', system-ui, sans-serif;
+  --fuente-texto: 'Work Sans', system-ui, sans-serif;
+  --peso-titulo: 700;
+  --tracking-titulo: -0.025em;
+}

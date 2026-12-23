@@ -1,0 +1,40 @@
+<section id="dia" #seccion class="dia" [style.height]="'calc(' + altoTotal + ' * 100svh)'" [attr.aria-label]="'Un día con ' + producto">
+  <a class="saltar boton boton-acento" href="#despues">Saltar el recorrido</a>
+  <div class="escena">
+    <div class="fondo" #fondo aria-hidden="true"><app-fondo-ciudad /></div>
+
+    <header class="intro" #cabeceraIntro>
+      <p class="antetitulo">{{ intro.antetitulo }}</p>
+      <h1>{{ intro.titulo }}</h1>
+      <p class="bajada">{{ intro.bajada }}</p>
+      <p class="enlace-intro"><a routerLink="/ingresar">{{ intro.enlace }} ›</a></p>
+    </header>
+
+    <div class="texto" #texto [attr.aria-hidden]="enIntro()">
+      <span class="lugar"><b></b>{{ escena().lugar }}</span>
+      <div class="reloj" aria-hidden="true">{{ reloj() }}</div>
+      <div class="caps">
+        @for (e of escenas; track e.titulo; let i = $index) {
+          <article class="cap" [class.activa]="i === indice()" [attr.aria-current]="i === indice() ? 'step' : null">
+            <p class="solo-lectores">{{ e.hora }} · {{ e.lugar }}</p>
+            <h2>{{ e.titulo }}</h2>
+            <p class="f">{{ e.texto }}</p>
+          </article>
+        }
+      </div>
+      <div class="avance" aria-hidden="true">
+        @for (e of escenas; track e.titulo; let i = $index) {
+          <span><i [style.transform]="'scaleX(' + relleno(i) + ')'"></i></span>
+        }
+      </div>
+    </div>
+
+    <div class="marco" #marco>
+      <div class="lente-fondo" #lenteFondo></div>
+      <div class="camara" [style.transform]="camara()">
+        <app-caja-demo [pantalla]="fotograma()" />
+      </div>
+    </div>
+  </div>
+</section>
+<div id="despues"></div>

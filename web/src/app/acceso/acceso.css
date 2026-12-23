@@ -1,0 +1,46 @@
+/* Pantallas de acceso: claras, como el ingreso de la referencia. */
+:host { display: block; min-height: 100svh; background: var(--fondo-claro); color: var(--texto); }
+
+/* Inicio de sesión */
+.pagina-acceso { min-height: 100svh; display: flex; flex-direction: column; }
+.arriba { padding: 1.1rem clamp(1.25rem, 3vw, 3.5rem); }
+.arriba a { text-decoration: none; color: var(--texto); --marca-sufijo: var(--acento-sobre-claro); }
+.caja-acceso {
+  width: min(100% - 2.5rem, 25rem);
+  margin: auto; padding-block: 2rem 4rem;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+h1 { font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.1; }
+.bajada { margin-top: 0.5rem; color: var(--texto-suave); }
+form { width: 100%; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.8rem; }
+.campo {
+  position: relative; display: flex; align-items: center;
+  background: var(--fondo-blanco); border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--borde-claro);
+  transition: box-shadow 160ms ease;
+}
+.campo:focus-within { box-shadow: inset 0 0 0 2px var(--app-primario); }
+.campo input {
+  flex: 1; min-width: 0; height: 3.6rem; padding: 0 1rem;
+  border: 0; background: transparent; outline: none; font-size: 1rem;
+}
+.campo input[readonly] { color: var(--texto-suave); }
+.flecha {
+  width: 2rem; height: 2rem; margin-right: 0.8rem; border-radius: 50%;
+  border: 1.5px solid var(--borde-claro); background: transparent; cursor: pointer;
+  display: grid; place-items: center; font-size: 1rem; color: var(--texto);
+}
+.cambiar { margin-right: 0.8rem; border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--acento-sobre-claro); }
+.boton-primario { background: var(--app-primario); color: var(--texto-sobre-app-primario); min-height: 3.2rem; border-radius: 14px; font-size: 1rem; }
+.boton-primario[disabled] { opacity: 0.6; cursor: progress; }
+.error {
+  display: flex; align-items: center; gap: 0.5rem; justify-content: center;
+  padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.92rem; font-weight: 600;
+  background: var(--estado-error-fondo); color: var(--estado-error);
+}
+.mantener { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.2rem; font-size: 0.9rem; }
+.mantener input { accent-color: var(--app-primario); width: 1.1rem; height: 1.1rem; }
+.ayuda { margin-top: 1.2rem; font-size: 0.9rem; color: var(--texto-suave); }
+.entra { animation: entra 260ms var(--ease-out) both; }
+@keyframes entra { from { opacity: 0; transform: translateY(-6px); } }
+

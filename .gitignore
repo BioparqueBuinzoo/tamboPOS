@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/
+
+# Material interno: se guarda solo en la copia local
+docs/referencias/*
+!docs/referencias/marca-buinzoo/
+pruebas/traspaso-6629.tsv
+web/public/tema/buinzoo/grold-rounded-bold.otf

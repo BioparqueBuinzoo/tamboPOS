@@ -1,0 +1,112 @@
+<div class="barra-plano">
+  <div class="chips">
+    <span class="chip activo">Todo</span>
+    @for (z of plano().zonas; track z.nombre) { <span class="chip">{{ z.nombre }}</span> }
+    @if (plano().barra) { <span class="chip">Barra</span> }
+  </div>
+  <ul class="leyenda">
+    @for (l of leyenda(); track l.estado) {
+      <li [attr.data-estado]="l.estado"><i></i>{{ l.texto }} <b>{{ l.cantidad }}</b></li>
+    }
+  </ul>
+</div>
+
+<div class="plano" [style.width.px]="ancho" [style.height.px]="alto">
+  <svg [attr.width]="ancho" [attr.height]="alto" [attr.viewBox]="'0 0 ' + ancho + ' ' + alto">
+    <defs>
+      <pattern id="piso-madera" width="120" height="22" patternUnits="userSpaceOnUse">
+        <rect width="120" height="22" class="madera" />
+        <path d="M0 21.5H120M40 0V22" class="veta" />
+        <path d="M100 0V11" class="veta" />
+      </pattern>
+      <pattern id="piso-terraza" width="18" height="18" patternUnits="userSpaceOnUse">
+        <rect width="18" height="18" class="baldosa" />
+        <circle cx="9" cy="9" r="1.3" class="grano" />
+      </pattern>
+    </defs>
+
+    <!-- Zonas -->
+    @for (z of plano().zonas; track z.nombre) {
+      <rect [attr.x]="z.x" [attr.y]="z.y" [attr.width]="z.w" [attr.height]="z.h" rx="14"
+            [attr.fill]="z.tipo === 'terraza' ? 'url(#piso-terraza)' : 'url(#piso-madera)'" class="zona" />
+      <text [attr.x]="z.x + 16" [attr.y]="z.y + 22" class="nombre-zona izq">{{ z.nombre }}</text>
+    }
+
+    <!-- Entrada -->
+    @if (plano().entrada; as e) {
+      <rect [attr.x]="e.x - 34" [attr.y]="e.y - 5" width="68" height="10" rx="3" class="puerta" />
+      <text [attr.x]="e.x" [attr.y]="e.y - 12" class="nombre-zona chico">Entrada</text>
+    }
+
+    <!-- Barra -->
+    @if (plano().barra; as b) {
+      <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="10" class="barra" />
+      <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y + b.h / 2 + 4" class="texto-barra">Barra</text>
+      @for (x of taburetes(b); track x) {
+        <circle [attr.cx]="x" [attr.cy]="b.y + b.h + 16" r="9" class="taburete" />
+      }
+    }
+
+    <!-- Plantas en maceta -->
+    @for (p of plano().plantas; track $index) {
+      <g [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+        <circle r="13" class="maceta" />
+        @for (c of copas(16); track $index) { <circle [attr.cx]="c.x * 0.6" [attr.cy]="c.y * 0.6" [attr.r]="c.r * 0.55" class="hoja" /> }
+      </g>
+    }
+
+    <!-- Árboles vistos desde arriba -->
+    @for (a of plano().arboles; track $index) {
+      <g [attr.transform]="'translate(' + a.x + ' ' + a.y + ')'" class="arbol">
+        <ellipse [attr.cx]="a.r * 0.18" [attr.cy]="a.r * 0.22" [attr.rx]="a.r * 1.02" [attr.ry]="a.r * 0.96" class="sombra" />
+        @for (c of copas(a.r); track $index) { <circle [attr.cx]="c.x" [attr.cy]="c.y" [attr.r]="c.r" class="copa" /> }
+        <circle [attr.r]="a.r * 0.55" class="copa centro" />
+        <circle [attr.cx]="-a.r * 0.22" [attr.cy]="-a.r * 0.25" [attr.r]="a.r * 0.28" class="brillo" />
+      </g>
+    }
+
+    <!-- Mesas -->
+    @for (m of mesas(); track m.numero) {
+      <g [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'" class="mesa" [attr.data-estado]="m.estado">
+        @if (m.seleccionada) {
+          <rect [attr.x]="-m.w - 22" [attr.y]="-m.h - 22" [attr.width]="(m.w + 22) * 2" [attr.height]="(m.h + 22) * 2" rx="16" class="anillo" />
+        }
+        @for (s of m.sillas; track $index) {
+          <rect x="-9" y="-5" width="18" height="10" rx="4" class="silla"
+                [attr.transform]="'translate(' + s.x + ' ' + s.y + ') rotate(' + s.giro + ')'" />
+        }
+        @if (m.forma === 'redonda') {
+          <circle [attr.r]="m.w" class="cubierta" />
+        } @else {
+          <rect [attr.x]="-m.w" [attr.y]="-m.h" [attr.width]="m.w * 2" [attr.height]="m.h * 2" rx="8" class="cubierta" />
+        }
+        <text y="5" class="numero">{{ m.numero }}</text>
+      </g>
+    }
+  </svg>
+
+  <!-- Relojes de las mesas servidas -->
+  @for (m of mesas(); track m.numero) {
+    @if (m.estado === 'servida') {
+      <span class="reloj" [class.largo]="largo(m)"
+            [style.left.px]="m.x" [style.top.px]="m.y - m.alcance - 8">
+        <i></i><b>{{ reloj(m) }}</b>
+      </span>
+    }
+  }
+
+  <!-- Mesa seleccionada -->
+  @if (seleccionada(); as m) {
+    <!-- Bajo la mesa; si la mesa está en la mitad de abajo, sobre ella para no salirse del plano. -->
+    <div class="ficha" [class.arriba]="m.y > alto / 2" [style.left.px]="m.x"
+         [style.top.px]="m.y > alto / 2 ? m.y - m.alcance - 14 : m.y + m.alcance + 14">
+      <strong>Mesa {{ m.numero }}</strong>
+      @if (m.detalle) { <small>{{ m.detalle }}</small> }
+      @if (m.estado === 'libre') {
+        <span class="botones"><span class="primario ancho">Abrir mesa</span></span>
+      } @else {
+        <span class="botones"><span>Precuenta</span><span class="primario">Agregar</span></span>
+      }
+    </div>
+  }
+</div>

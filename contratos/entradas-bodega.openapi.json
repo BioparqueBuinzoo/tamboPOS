@@ -1,0 +1,522 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "tamboPOS · Recepción de entradas de bodega",
+    "version": "0.2.0",
+    "description": "Perfil de compatibilidad inferido de los dos clientes BODEGA_API_RESTO. El diseño del receptor y sus errores se proponen para validación. Datos sintéticos. Sin dirección productiva."
+  },
+  "servers": [
+    {
+      "url": "https://pos.example.invalid",
+      "description": "Destino ilustrativo sin servicio"
+    }
+  ],
+  "paths": {
+    "/satelite/api/buinzoo/login": {
+      "post": {
+        "operationId": "iniciarSesion",
+        "summary": "Iniciar sesión de carga",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acceso"
+              },
+              "examples": {
+                "simulado": {
+                  "value": {
+                    "username": "usuario-de-prueba",
+                    "password": "<secreto-de-prueba>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión obtenida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                },
+                "examples": {
+                  "simulado": {
+                    "value": {
+                      "status": "success",
+                      "token": "<token-de-prueba>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rechazo de autenticación propuesto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rechazo"
+                },
+                "examples": {
+                  "sinAcceso": {
+                    "value": {
+                      "status": "error",
+                      "procesados": 0,
+                      "message": "Credenciales inválidas",
+                      "rechazados": [
+                        {
+                          "motivo": "Credenciales inválidas"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/satelite/api/buinzoo/entrada": {
+      "post": {
+        "operationId": "registrarEntrada",
+        "summary": "Aplicar una línea de ingreso de compra",
+        "description": "Verificar autorización, sucursal, SKU, unidad y coherencia entre folio, guía y línea. Confirmar después de persistir. Si se repite el mismo contenido, devolver el acuse original sin otra entrada. Los códigos de error son una propuesta para el nuevo receptor.",
+        "security": [
+          {
+            "TokenBodega": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entrada"
+              },
+              "examples": {
+                "ayb": {
+                  "value": {
+                    "documentos": [
+                      {
+                        "nro_sucursal": 91,
+                        "tipo": 33,
+                        "folio": "NroInt 8001 Linea 2",
+                        "guia": "8001",
+                        "oc": "0057",
+                        "factura": "009063",
+                        "usuario": "prueba",
+                        "fecha": "2026-12-12",
+                        "rut_proveedor": "12345678-5",
+                        "glosa": "Documento ficticio de laboratorio",
+                        "observacion": "",
+                        "items": [
+                          {
+                            "sku": "DEMO-001",
+                            "linea": 2,
+                            "cantidad": 1.25,
+                            "costo_unitario": 1450.0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "karibu": {
+                  "value": {
+                    "documentos": [
+                      {
+                        "nro_sucursal": 38,
+                        "tipo": 33,
+                        "folio": "NroInt 8001 Linea 2",
+                        "guia": "8001",
+                        "oc": "0057",
+                        "factura": "009063",
+                        "usuario": "prueba",
+                        "fecha": "2026-12-12",
+                        "rut_proveedor": "12345678-5",
+                        "glosa": "Documento ficticio de laboratorio",
+                        "observacion": "",
+                        "items": [
+                          {
+                            "sku": "DEMO-001",
+                            "linea": 2,
+                            "cantidad": 1.25,
+                            "costo_unitario": 1450.0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "otraLinea": {
+                  "value": {
+                    "documentos": [
+                      {
+                        "nro_sucursal": 91,
+                        "tipo": 33,
+                        "folio": "NroInt 8001 Linea 3",
+                        "guia": "8001",
+                        "oc": "0057",
+                        "factura": "009063",
+                        "usuario": "prueba",
+                        "fecha": "2026-12-12",
+                        "rut_proveedor": "12345678-5",
+                        "glosa": "Documento ficticio de laboratorio",
+                        "observacion": "",
+                        "items": [
+                          {
+                            "sku": "DEMO-002",
+                            "linea": 3,
+                            "cantidad": 2,
+                            "costo_unitario": 900.0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Línea aplicada o acuse recuperado. Un solo movimiento de inventario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmacion"
+                },
+                "examples": {
+                  "ok": {
+                    "value": {
+                      "status": "success",
+                      "procesados": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rechazo"
+                },
+                "examples": {
+                  "sesionVencida": {
+                    "value": {
+                      "status": "error",
+                      "procesados": 0,
+                      "message": "Token no válido",
+                      "rechazados": [
+                        {
+                          "motivo": "Token no válido"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Misma clave, distinto contenido. Debe quedar pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rechazo"
+                },
+                "examples": {
+                  "conflicto": {
+                    "value": {
+                      "status": "error",
+                      "procesados": 0,
+                      "message": "Folio con datos distintos",
+                      "rechazados": [
+                        {
+                          "motivo": "Folio con datos distintos"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Solicitud que no se puede aplicar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rechazo"
+                },
+                "examples": {
+                  "unidad": {
+                    "value": {
+                      "status": "error",
+                      "procesados": 0,
+                      "message": "Unidad pendiente de homologación",
+                      "rechazados": [
+                        {
+                          "motivo": "Unidad pendiente de homologación"
+                        }
+                      ]
+                    }
+                  },
+                  "articulo": {
+                    "value": {
+                      "status": "error",
+                      "procesados": 0,
+                      "message": "SKU sin homologar",
+                      "rechazados": [
+                        {
+                          "motivo": "SKU sin homologar"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "TokenBodega": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Token",
+        "description": "Enviar el valor retornado por login."
+      }
+    },
+    "schemas": {
+      "Acceso": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true
+          }
+        }
+      },
+      "Sesion": {
+        "type": "object",
+        "required": [
+          "status",
+          "token"
+        ],
+        "properties": {
+          "status": {
+            "const": "success",
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Token opaco para el emisor. Usar sin prefijo en X-Token.",
+            "minLength": 1
+          }
+        }
+      },
+      "Linea": {
+        "type": "object",
+        "required": [
+          "sku",
+          "linea",
+          "cantidad",
+          "costo_unitario"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "CodProd. Conservar código y ceros iniciales.",
+            "minLength": 1
+          },
+          "linea": {
+            "type": "integer",
+            "description": "Linea de origen."
+          },
+          "cantidad": {
+            "type": "number",
+            "description": "CantIngresada. La unidad se resuelve con el maestro homologado."
+          },
+          "costo_unitario": {
+            "type": "number",
+            "description": "PreUniMB. Verificar truncamiento en la extracción actual."
+          }
+        }
+      },
+      "Documento": {
+        "type": "object",
+        "required": [
+          "nro_sucursal",
+          "tipo",
+          "folio",
+          "guia",
+          "oc",
+          "factura",
+          "usuario",
+          "fecha",
+          "rut_proveedor",
+          "glosa",
+          "observacion",
+          "items"
+        ],
+        "properties": {
+          "nro_sucursal": {
+            "type": "integer",
+            "examples": [
+              91,
+              38
+            ],
+            "description": "Códigos observados en A&B y Karibu. Validar en el mapa por empresa."
+          },
+          "tipo": {
+            "type": "integer",
+            "const": 33,
+            "description": "Constante de los dos clientes leídos."
+          },
+          "folio": {
+            "type": "string",
+            "description": "Texto exacto NroInt {guia} Linea {linea}.",
+            "pattern": "^NroInt [0-9]+ Linea -?[0-9]+$"
+          },
+          "guia": {
+            "type": "string",
+            "description": "Alias NroInt obtenido desde factura.Folio.",
+            "minLength": 1
+          },
+          "oc": {
+            "type": "string",
+            "description": "Orden convertida a texto."
+          },
+          "factura": {
+            "type": "string",
+            "description": "Folio_Factura procedente de factura.AuxDocNum."
+          },
+          "usuario": {
+            "type": "string",
+            "description": "Usuario del documento de origen."
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha_Inv en formato AAAA-MM-DD.",
+            "format": "date"
+          },
+          "rut_proveedor": {
+            "type": "string",
+            "description": "CodAux con guion y dígito verificador calculado por el emisor.",
+            "minLength": 3
+          },
+          "glosa": {
+            "type": "string",
+            "description": "Glosa de origen."
+          },
+          "observacion": {
+            "type": "string",
+            "description": "Texto vacío en la implementación actual."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Linea"
+            },
+            "description": "Un elemento por POST en los dos emisores analizados."
+          }
+        }
+      },
+      "Entrada": {
+        "type": "object",
+        "required": [
+          "documentos"
+        ],
+        "properties": {
+          "documentos": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Documento"
+            },
+            "description": "Un elemento por POST en los dos emisores analizados."
+          }
+        }
+      },
+      "Confirmacion": {
+        "type": "object",
+        "required": [
+          "status",
+          "procesados"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "procesados": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Rechazo": {
+        "type": "object",
+        "required": [
+          "status",
+          "procesados",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "error"
+          },
+          "procesados": {
+            "type": "integer",
+            "const": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "Evitar la frase reservada para duplicados si no se ha registrado esta misma línea."
+          },
+          "rechazados": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "motivo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

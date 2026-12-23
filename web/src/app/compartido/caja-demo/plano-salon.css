@@ -1,0 +1,91 @@
+/* Plano del restaurante: se dibuja en px del lienzo (836×528) dentro de la maqueta escalada. */
+:host { display: flex; flex-direction: column; gap: 10px; }
+
+.barra-plano { display: flex; justify-content: space-between; align-items: center; height: 36px; }
+.chips { display: flex; gap: 6px; }
+.chip { padding: 5px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); color: var(--texto-suave); }
+.chip.activo { background: var(--fondo-oscuro); color: var(--texto-sobre-oscuro); box-shadow: none; }
+.leyenda { display: flex; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 11.5px; color: var(--texto-suave); }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.leyenda b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.leyenda i { width: 12px; height: 12px; border-radius: 4px; background: var(--c-mesa); box-shadow: inset 0 0 0 1.5px var(--c-borde); }
+
+/* Colores de cada estado (mesa y leyenda) */
+[data-estado='libre'] { --c-mesa: var(--fondo-blanco); --c-borde: color-mix(in oklab, var(--texto) 28%, white); }
+[data-estado='ocupada'] { --c-mesa: color-mix(in oklab, var(--estado-info) 20%, white); --c-borde: var(--estado-info); }
+[data-estado='servida'] { --c-mesa: var(--acento); --c-borde: color-mix(in oklab, var(--acento) 55%, var(--fondo-oscuro)); }
+[data-estado='precuenta'] { --c-mesa: var(--categoria-1); --c-borde: var(--estado-aviso); }
+
+.plano { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--borde-claro); background: var(--fondo-blanco); }
+svg { display: block; }
+
+/* Pisos */
+.madera { fill: color-mix(in oklab, var(--categoria-2) 32%, var(--fondo-blanco)); }
+.veta { stroke: color-mix(in oklab, var(--categoria-2) 70%, var(--fondo-blanco)); stroke-width: 1; fill: none; }
+.baldosa { fill: color-mix(in oklab, var(--acento) 16%, var(--fondo-claro)); }
+.grano { fill: color-mix(in oklab, var(--acento) 45%, var(--fondo-claro)); }
+.zona { stroke: color-mix(in oklab, var(--fondo-oscuro) 35%, transparent); stroke-width: 1.5; }
+.nombre-zona { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-anchor: middle; fill: color-mix(in oklab, var(--texto) 55%, transparent); }
+.nombre-zona.izq { text-anchor: start; }
+.nombre-zona.chico { font-size: 9.5px; }
+.puerta { fill: var(--fondo-oscuro); }
+
+/* Barra */
+.barra { fill: var(--fondo-oscuro); }
+.texto-barra { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-anchor: middle; fill: var(--acento); }
+.taburete { fill: color-mix(in oklab, var(--texto) 30%, white); stroke: var(--fondo-blanco); stroke-width: 2; }
+
+/* Árboles y plantas */
+.sombra { fill: rgb(0 0 0 / 0.13); }
+.copa { fill: color-mix(in oklab, var(--acento) 50%, var(--app-lateral)); }
+.copa.centro { fill: color-mix(in oklab, var(--acento) 70%, var(--app-lateral)); }
+.brillo { fill: color-mix(in oklab, var(--acento) 70%, white); opacity: 0.55; }
+.maceta { fill: color-mix(in oklab, var(--categoria-2) 70%, var(--texto)); opacity: 0.45; }
+.hoja { fill: color-mix(in oklab, var(--acento) 60%, var(--app-lateral)); }
+
+/* Mesas */
+.cubierta { fill: var(--c-mesa); stroke: var(--c-borde); stroke-width: 2; }
+.silla { fill: color-mix(in oklab, var(--texto) 22%, white); }
+.mesa[data-estado='ocupada'] .silla, .mesa[data-estado='servida'] .silla, .mesa[data-estado='precuenta'] .silla { fill: color-mix(in oklab, var(--texto) 45%, white); }
+.numero { font-size: 15px; font-weight: 700; text-anchor: middle; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.anillo { fill: none; stroke: var(--acento-sobre-claro); stroke-width: 2; stroke-dasharray: 6 5; animation: anillo 1.6s linear infinite; }
+@keyframes anillo { to { stroke-dashoffset: -22; } }
+
+/* Reloj desde que se sirvió */
+.reloj {
+  position: absolute; transform: translate(-50%, -100%);
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 9px 0 7px; border-radius: 99px;
+  background: var(--fondo-oscuro); color: var(--acento);
+  font-size: 12px; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+  animation: aparece-reloj 360ms var(--ease-out) both;
+}
+.reloj::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.reloj b { font-variant-numeric: tabular-nums; font-weight: 700; }
+/* Campana de servicio */
+.reloj i {
+  width: 13px; height: 13px; background: currentColor;
+  -webkit-mask: var(--campana) center / contain no-repeat; mask: var(--campana) center / contain no-repeat;
+  --campana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4M3 20h18'/%3E%3C/svg%3E");
+}
+.reloj.largo { background: var(--estado-aviso-fondo); color: var(--estado-aviso); box-shadow: inset 0 0 0 1.5px var(--estado-aviso), 0 6px 14px -6px rgb(0 0 0 / 0.35); }
+@keyframes aparece-reloj { from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)); } }
+
+/* Ficha de la mesa seleccionada */
+.ficha {
+  position: absolute; transform: translateX(-50%);
+  width: 178px; padding: 10px 12px; border-radius: 12px;
+  background: var(--fondo-blanco); box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.35), 0 0 0 1px var(--borde-claro);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ficha::before { content: ''; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; background: inherit; transform: translateX(-50%) rotate(45deg); box-shadow: -1px -1px 0 0 var(--borde-claro); }
+.ficha strong { font-size: 13px; font-weight: 700; }
+.ficha small { display: block; font-size: 11px; color: var(--texto-suave); }
+.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+.botones span { height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.botones .primario { background: var(--app-primario); color: var(--texto-sobre-app-primario); box-shadow: none; }
+.botones .ancho { grid-column: 1 / -1; animation: pulso-mesa 1.4s ease-in-out infinite; }
+@keyframes pulso-mesa { 50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--acento) 55%, transparent); } }
+.ficha.arriba { transform: translate(-50%, -100%); }
+.ficha.arriba::before { top: auto; bottom: -6px; box-shadow: 1px 1px 0 0 var(--borde-claro); }

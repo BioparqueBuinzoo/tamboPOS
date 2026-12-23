@@ -1,0 +1,439 @@
+<div class="lienzo">
+  @if (f(); as f) {
+    <!-- Menú lateral -->
+    <aside class="lateral">
+      <div class="lat-marca"><app-marca [chica]="true" /><small>{{ f.local }}</small></div>
+      @if (f.modo === 'salon') {
+        <ng-container [ngTemplateOutlet]="menuSalon" [ngTemplateOutletContext]="{ activo: 'Mesas' }" />
+      } @else {
+        <p class="lat-grupo">Operación</p>
+        <span class="lat-item activo"><i class="ico ico-caja"></i>Punto de venta</span>
+        <span class="lat-item"><i class="ico ico-lista"></i>Devoluciones</span>
+        <p class="lat-grupo">Inventario</p>
+        <span class="lat-item"><i class="ico ico-caja2"></i>Productos</span>
+        <p class="lat-grupo">Caja</p>
+        <span class="lat-item"><i class="ico ico-billete"></i>Cierre de turno</span>
+      }
+    </aside>
+
+    <section class="principal">
+      <!-- Encabezado -->
+      <header class="cabeza">
+        <div>
+          <strong>{{ f.modo === 'salon' ? 'Mesas' : 'Punto de venta' }}</strong>
+          <small>{{ f.local }} · {{ f.caja }}</small>
+        </div>
+        <div class="cabeza-der">
+          @if (enCiclo(); as e) {
+            @for (p of [e.conexion, e.folios]; track p.texto) {
+              <span class="pildora" [attr.data-tono]="p.tono" animate.enter="entra-arriba">
+                @if (p.alerta) { <b class="exclamacion"></b> } @else { <b class="punto"></b> }
+                {{ p.texto }}
+              </span>
+            }
+          } @else {
+            <span class="pildora" [attr.data-estado]="f.conexion">
+              <b class="punto"></b>
+              @switch (f.conexion) {
+                @case ('en-linea') { En línea }
+                @case ('sin-conexion') { Sin conexión }
+                @case ('sincronizando') { Enviando {{ f.pendientes }} }
+              }
+            </span>
+            @if (f.folios != null) { <span class="pildora tenue">{{ f.folios }} folios</span> }
+          }
+          <span class="operador"><b>{{ iniciales(f.operador) }}</b><span>{{ f.operador }}<small>{{ f.caja }}</small></span></span>
+          <span class="ver-perfil">Ver perfil</span>
+        </div>
+      </header>
+
+      @if (f.aviso; as aviso) {
+        <p class="aviso" [attr.data-tipo]="aviso.tipo" animate.enter="entra-arriba">{{ aviso.texto }}</p>
+      }
+
+      <div class="cuerpo">
+        <!-- Catálogo -->
+        <div class="catalogo">
+          <div class="buscador" [class.guiado]="f.guia === 'buscador'">
+            <span class="campo"><i class="ico ico-escaner"></i>Escanea o escribe un código y presiona Enter</span>
+            <span class="mas">+</span>
+            @if (f.guia === 'buscador') {
+              <span class="globo" animate.enter="entra-arriba">Empieza aquí: escanea el producto o búscalo por nombre.</span>
+            }
+          </div>
+          <div class="chips">
+            @for (g of f.grupos; track g; let i = $index) { <span class="chip" [class.activo]="i === 0">{{ g }}</span> }
+          </div>
+          <div class="productos">
+            @for (p of f.catalogo; track p.nombre) {
+              <div class="producto">
+                <div class="foto" [style.background]="'var(--categoria-' + p.categoria + ')'">
+                  <span>{{ p.nombre[0] }}</span>
+                  @if (p.etiqueta) { <em [class.bajo]="p.etiqueta.startsWith('Quedan')">{{ p.etiqueta }}</em> }
+                </div>
+                <strong>{{ p.nombre }}</strong>
+                <span class="fila"><b>{{ p.precio | dinero }}</b><small>{{ p.grupo }}</small></span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Cuenta -->
+        <div class="ticket">
+          <header class="t-cabeza">
+            <div><strong>{{ f.ticket }}</strong><small>{{ f.ticketDetalle }} · {{ f.lineas.length }} {{ f.lineas.length === 1 ? 'línea' : 'líneas' }}</small></div>
+            <span class="enlace">{{ f.modo === 'salon' ? 'Precuenta' : 'Vaciar' }}</span>
+          </header>
+
+          @if (f.colaborador; as c) {
+            <div class="colaborador" animate.enter="entra-arriba">
+              <b>{{ iniciales(c.nombre) }}</b>
+              <span><small class="rotulo">Colaborador:</small><strong>{{ c.nombre }}</strong><small>{{ c.nota }}</small></span>
+            </div>
+          }
+
+          <div class="lineas">
+            @for (l of f.lineas; track l.nombre) {
+              <div class="linea" [attr.data-estado]="l.estado" animate.enter="entra-linea">
+                <span class="cant">{{ l.cantidad }}</span>
+                <div class="desc">
+                  <strong>{{ l.nombre }}</strong>
+                  <small>
+                    @if (l.estado === 'enviada') { Enviada · }
+                    @if (l.estado === 'nueva') { Nueva · }
+                    {{ l.detalle ?? (l.precio | dinero) + ' c/u' }}
+                  </small>
+                </div>
+                <b class="importe cifra">{{ l.cantidad * l.precio | dinero }}</b>
+              </div>
+            } @empty {
+              <div class="vacio">
+                <i class="ico ico-carro"></i>
+                <strong>Cuenta vacía</strong>
+                <small>Escanea o toca un producto para empezar.</small>
+              </div>
+            }
+          </div>
+
+          <footer class="t-pie">
+            @if (f.descuento; as d) {
+              <p class="fila-total"><span>Subtotal</span><span class="cifra">{{ subtotal() | dinero }}</span></p>
+              <p class="fila-total descuento" animate.enter="entra-arriba"><span>{{ d.nombre }}</span><span class="cifra">−{{ d.monto | dinero }}</span></p>
+            }
+            <p class="fila-total tenue"><span>{{ impuesto.nombre }} incluido</span><span class="cifra">{{ iva() | dinero }}</span></p>
+            <p class="total"><span>Total</span><b class="cifra">{{ total() | dinero }}</b></p>
+            <div class="accion-envoltura" [class.guiado]="f.guia === 'cobrar'">
+              <span class="accion" [class.deshabilitada]="!f.lineas.length">
+                @if (f.modo === 'salon') {
+                  <span>{{ f.accion }}{{ nuevas() ? ' · ' + nuevas() + ' platos' : '' }}</span>
+                } @else {
+                  <span>{{ f.accion ?? 'Pago' }} {{ f.lineas.length ? (total() | dinero) : '' }}</span>
+                }
+                <kbd>F9</kbd>
+              </span>
+              @if (f.guia === 'cobrar') {
+                <span class="globo arriba" animate.enter="entra-arriba">El total y el cobro siempre quedan a la vista.</span>
+              }
+            </div>
+            @if (f.modo === 'salon') {
+              <div class="secundarias cuatro"><span>Dividir cuenta</span><span>Transferir mesa</span><span>Descuento</span><span>Pago</span></div>
+            } @else {
+              <div class="secundarias tres"><span>Propina</span><span>Descuento</span><span>Cobrar con QR</span></div>
+            }
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diálogos -->
+    @if (modal(); as m) {
+      <div class="velo" [class.lateral-der]="m.tipo === 'sincronizar' || m.tipo === 'kds'" animate.enter="entra-velo" animate.leave="sale-velo">
+        @switch (m.tipo) {
+          @case ('cobro') {
+            <div class="dialogo" [class.con-voucher]="m.medio === 'Pago offline' && m.voucher">
+              <header class="d-cabeza"><strong>Pago</strong><span class="cerrar">×</span></header>
+              <p class="d-total cifra">{{ total() | dinero }}</p>
+              <div class="medios">
+                @for (medio of ['Efectivo', 'Getnet', 'Pago offline']; track medio) {
+                  <span class="medio" [class.activo]="m.medio === medio"
+                        [class.inhabilitado]="f.conexion === 'sin-conexion' && medio !== 'Pago offline'">{{ medio }}</span>
+                }
+              </div>
+              @switch (m.medio) {
+                @case ('Efectivo') {
+                  <label class="campo-form"><span>Recibido</span><b class="cifra">{{ m.recibido ?? 0 | dinero }}</b></label>
+                  <div class="rapidos"><span>$10.000</span><span>$20.000</span><span class="activo">$30.000</span><span>Exacto</span></div>
+                  @if ((m.recibido ?? 0) >= total()) {
+                    <p class="vuelto"><span>Vuelto</span><b class="cifra">{{ (m.recibido ?? 0) - total() | dinero }}</b></p>
+                  } @else {
+                    <p class="vuelto falta"><span>Faltan</span><b class="cifra">{{ total() - (m.recibido ?? 0) | dinero }}</b></p>
+                  }
+                  <span class="d-boton" [class.deshabilitada]="m.estado !== 'listo'">Confirmar pago</span>
+                }
+                @case ('Getnet') {
+                  @if (m.estado === 'esperando') {
+                    <div class="espera"><span class="giro"></span><strong>Confirmando el pago con el banco</strong><small>Monto enviado a la máquina Getnet: {{ total() | dinero }}. No cobres de nuevo.</small></div>
+                    <span class="d-boton secundario">Revisar el intento</span>
+                  } @else {
+                    <div class="aceptado" animate.enter="entra-arriba">
+                      <svg class="visto" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" /><path d="M35 62 52 79 86 43" /></svg>
+                      <strong>Pago aceptado</strong>
+                      <small>Tarjeta de débito · {{ total() | dinero }}</small>
+                    </div>
+                    <span class="d-boton">Continuar</span>
+                  }
+                }
+                @case ('Pago offline') {
+                  @if (m.voucher; as v) {
+                    <div class="offline" #offline>
+                      <div class="voucher" #voucher>
+                        <p class="v-centro"><b>{{ v.titulo }}</b></p>
+                        <p class="v-centro">{{ v.comercio }}</p>
+                        <p class="v-fila"><span>Terminal</span><span>{{ v.terminal }}</span></p>
+                        <p class="v-fila"><span>Fecha</span><span>{{ v.fecha }}</span></p>
+                        <hr />
+                        <p class="v-fila"><span>{{ v.tarjeta }}</span></p>
+                        <p class="v-fila v-monto"><span>Monto</span><span>{{ total() | dinero }}</span></p>
+                        <hr />
+                        <p class="v-fila v-destacado" #numeroVoucher><span>N° operación</span><span>{{ m.comprobante }}</span></p>
+                        <p class="v-fila"><span>Autorización</span><span>{{ v.autorizacion }}</span></p>
+                        <hr />
+                        <p class="v-centro"><b>Aprobado</b></p>
+                        <p class="v-centro v-tenue">Copia cliente · Ejemplo</p>
+                      </div>
+                      <div class="offline-form">
+                        <p class="indicacion">Busca en el voucher del terminal el <b>N° de operación</b> y anótalo aquí.</p>
+                        <label class="campo-form destacado"><span>N° de operación del voucher</span><b #campoVoucher>{{ m.comprobante }}</b></label>
+                        <p class="nota">Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.</p>
+                        <span class="d-boton">Guardar venta</span>
+                      </div>
+                      @if (flecha(); as fl) {
+                        <svg class="flecha" [attr.width]="fl.w" [attr.height]="fl.h" [attr.viewBox]="'0 0 ' + fl.w + ' ' + fl.h">
+                          <path class="flecha-traza" [attr.d]="fl.d" />
+                          <path class="flecha-flujo" [attr.d]="fl.d" />
+                          <path class="flecha-punta" [attr.d]="fl.punta" />
+                        </svg>
+                      }
+                    </div>
+                  } @else {
+                    <label class="campo-form"><span>N° de operación del voucher</span><b>{{ m.comprobante }}</b></label>
+                    <p class="nota">Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.</p>
+                    <span class="d-boton">Guardar venta</span>
+                  }
+                }
+              }
+            </div>
+          }
+          @case ('resultado') {
+            <div class="dialogo centro resultado">
+              <span class="check grande">✓</span>
+              <strong class="r-titulo">{{ m.titulo }}</strong>
+              <p class="r-numero cifra">{{ m.boleta }}</p>
+              <dl class="r-datos">
+                <div><dt>Pedido:</dt><dd class="cifra">{{ m.pedido }}</dd></div>
+                <div><dt>Pagado con:</dt><dd>{{ m.pagadoCon }}</dd></div>
+                @if (m.vuelto != null) { <div class="r-vuelto"><dt>Vuelto:</dt><dd class="cifra">{{ m.vuelto | dinero }}</dd></div> }
+              </dl>
+              <ul class="r-impresiones">
+                @for (i of m.impresiones; track i.nombre) {
+                  <li [class.completa]="i.hechas === i.total"><span class="r-ok">✓</span>{{ i.nombre }}<b class="cifra">{{ i.hechas }}/{{ i.total }}</b></li>
+                }
+              </ul>
+              @if (m.nota) { <p class="r-nota">{{ m.nota }}</p> }
+              <span class="d-boton">{{ f.modo === 'meson' ? 'Siguiente pedido' : 'Nueva venta' }}</span>
+            </div>
+          }
+          @case ('apertura') {
+            <div class="dialogo apertura">
+              <header class="d-cabeza"><strong>Apertura de caja</strong><span class="enlace">{{ f.caja }} · {{ m.turno }}</span></header>
+              <p class="nota">Cuenta el efectivo del cajón y declara con cuánto abres.</p>
+              <table class="tabla conteo">
+                <thead><tr><th>Billete o moneda</th><th>Cantidad</th><th>Monto</th></tr></thead>
+                <tbody>
+                  @for (b of m.billetes; track b.valor) {
+                    <tr [class.pendiente]="b.cantidad == null">
+                      <td class="cifra">{{ b.valor | dinero }}</td>
+                      <td class="cifra"><span class="celda">{{ b.cantidad ?? '' }}</span></td>
+                      <td class="cifra">{{ b.cantidad == null ? '—' : (b.valor * b.cantidad | dinero) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <p class="total apertura-total"><span>Efectivo declarado</span><b class="cifra">{{ fondoDeclarado() | dinero }}</b></p>
+              <span class="d-boton" [class.deshabilitada]="m.estado !== 'lista'">Abrir caja</span>
+            </div>
+          }
+          @case ('entrada') {
+            <div class="dialogo ancho">
+              <header class="d-cabeza"><strong>Entrada de compra</strong><span class="cerrar">×</span></header>
+              <div class="e-campos">
+                <label class="campo-form"><span>Documento</span><b>{{ m.documento }}</b></label>
+                <label class="campo-form"><span>Viene de</span><b>{{ m.origen }}</b></label>
+                <label class="campo-form"><span>Entra a</span><b>{{ m.destino }}</b></label>
+              </div>
+              <table class="tabla">
+                <thead><tr><th>Artículo</th><th>Esperado</th><th>Recibido</th></tr></thead>
+                <tbody>
+                  @for (l of m.lineas; track l.nombre) {
+                    <tr [class.diferencia]="l.recibido && l.recibido !== l.esperado" [class.pendiente]="!l.recibido">
+                      <td>{{ l.nombre }}</td><td class="cifra">{{ l.esperado }}</td>
+                      <td class="cifra">{{ l.recibido || '—' }}@if (l.recibido && l.recibido !== l.esperado) { <em>{{ l.recibido - l.esperado }}</em> }</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <footer class="e-pie">
+                @if (m.estado === 'registrada') {
+                  <p class="ok-texto" animate.enter="entra-arriba">✓ Entrada registrada: {{ entradaResumen()?.unidades }} unidades. Diferencia informada a Compras.</p>
+                } @else {
+                  <p class="tenue">{{ m.lineas.length }} artículos · lectura con escáner</p>
+                }
+                <span class="d-boton compacto" [class.deshabilitada]="m.estado === 'registrada'">Registrar entrada</span>
+              </footer>
+            </div>
+          }
+          @case ('sincronizar') {
+            <div class="panel-lateral">
+              <header class="d-cabeza"><strong>Ventas guardadas en la caja</strong><span class="enlace">{{ m.pendientes ? 'Enviando…' : 'Al día' }}</span></header>
+              <div class="barra"><span [style.width.%]="(1 - m.pendientes / m.total) * 100"></span></div>
+              <p class="tenue">{{ m.total - m.pendientes }} de {{ m.total }} enviadas · cada envío se confirma una vez</p>
+              <ul class="envios">
+                @for (b of ['Boleta 000125', 'Boleta 000126', 'Boleta 000127']; track b; let i = $index) {
+                  <li [class.ok]="i < m.total - m.pendientes">
+                    <span>{{ b }}</span>
+                    <small>{{ i < m.total - m.pendientes ? '✓ Confirmada' : 'En cola' }}</small>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          @case ('kds') {
+            <div class="panel-lateral kds">
+              <header class="d-cabeza"><strong>Cocina · {{ m.estacion }}</strong></header>
+              @for (p of m.pedidos; track p.titulo) {
+                <div class="comanda" [attr.data-estado]="p.estado" animate.enter="entra-linea">
+                  <div class="c-cabeza"><strong>{{ p.titulo }}</strong><small>{{ p.minutos }} min</small></div>
+                  <ul>@for (d of p.detalle; track d) { <li>{{ d }}</li> }</ul>
+                  <span class="estado">{{ p.estado }}</span>
+                </div>
+              }
+            </div>
+          }
+          @case ('cierre') {
+            <div class="cierre-grupo">
+              <div class="dialogo">
+                <header class="d-cabeza"><strong>Cierre de turno</strong><span class="enlace">Caja 1</span></header>
+                <p class="nota">Cierre ciego: cuenta el efectivo del cajón. No se muestra el monto esperado.</p>
+                <label class="campo-form"><span>Efectivo contado</span><b class="cifra">{{ m.contado ?? 0 | dinero }}</b></label>
+                <p class="subtitulo">Comprobantes externos (no suman efectivo)</p>
+                @for (e of m.externos; track e.medio) {
+                  <p class="fila-total"><span>{{ e.medio }}</span><span class="cifra">{{ e.monto | dinero }}</span></p>
+                }
+                @if (m.enviado) {
+                  <p class="ok-texto" animate.enter="entra-arriba">✓ Declaración enviada. El turno quedó cerrado.</p>
+                } @else {
+                  <span class="d-boton">Enviar declaración</span>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+  } @else if (especial(); as e) {
+    @if (e.tipo === 'kds') {
+      <div class="kds-completo">
+        <header class="cabeza oscura">
+          <div><strong>Cocina · {{ e.modal.estacion }}</strong><small>Pedidos de la estación</small></div>
+          <div class="cabeza-der"><span class="pildora" data-estado="en-linea"><b class="punto"></b>En línea</span></div>
+        </header>
+        <div class="kds-columnas">
+          @for (col of ['Confirmado', 'En preparación', 'Preparado']; track col) {
+            <div class="kds-col">
+              <p class="lat-grupo">{{ col }}</p>
+              @for (p of e.modal.pedidos; track p.titulo) {
+                @if (p.estado === col) {
+                  <div class="comanda" [attr.data-estado]="p.estado">
+                    <div class="c-cabeza"><strong>{{ p.titulo }}</strong><small>{{ p.minutos }} min</small></div>
+                    <ul>@for (d of p.detalle; track d) { <li>{{ d }}</li> }</ul>
+                    <span class="d-boton compacto">{{ col === 'Confirmado' ? 'Empezar' : col === 'En preparación' ? 'Marcar preparado' : 'Entregado' }}</span>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (e.tipo === 'plano') {
+      <div class="admin">
+        <aside class="lateral">
+          <div class="lat-marca"><app-marca [chica]="true" /><small>{{ e.local }}</small></div>
+          <ng-container [ngTemplateOutlet]="menuSalon" [ngTemplateOutletContext]="{ activo: 'Salón' }" />
+        </aside>
+        <section class="principal">
+          <header class="cabeza">
+            <div><strong>Plano del salón</strong><small>{{ e.local }} · Salón y terraza</small></div>
+            <div class="cabeza-der">
+              <span class="pildora" data-estado="en-linea"><b class="punto"></b>En línea</span>
+              <span class="operador"><b>{{ iniciales(e.operador) }}</b><span>{{ e.operador }}<small>Garzón</small></span></span>
+              <span class="ver-perfil">Ver perfil</span>
+            </div>
+          </header>
+          <app-plano-salon class="plano-cuerpo" [plano]="e" />
+        </section>
+      </div>
+    } @else if (e.tipo === 'ingreso') {
+      <app-ingreso-caja [datos]="e" />
+    } @else if (e.tipo === 'comandas') {
+      <div class="kds-completo">
+        <header class="cabeza oscura">
+          <div><strong>Cocina · {{ e.estacion }}</strong><small>Comandas impresas</small></div>
+          <div class="cabeza-der"><span class="pildora" data-estado="en-linea"><b class="punto"></b>Impresora de cocina</span></div>
+        </header>
+        <app-comandas-papel [datos]="e" />
+      </div>
+    } @else {
+      <div class="admin">
+        <aside class="lateral">
+          <div class="lat-marca"><app-marca [chica]="true" /><small>Administración</small></div>
+          <p class="lat-grupo">Catálogo</p>
+          <span class="lat-item activo"><i class="ico ico-caja2"></i>Productos y precios</span>
+          <span class="lat-item"><i class="ico ico-lista"></i>Menús</span>
+          <p class="lat-grupo">Locales</p>
+          <span class="lat-item"><i class="ico ico-caja"></i>Cajas e impresoras</span>
+          <span class="lat-item"><i class="ico ico-billete"></i>Usuarios y accesos</span>
+          <span class="lat-item"><i class="ico ico-alerta"></i>Alertas de folios y documentos pendientes</span>
+          <p class="lat-grupo">Operación</p>
+          <span class="lat-item"><i class="ico ico-grafico"></i>Ventas</span>
+          <span class="lat-item"><i class="ico ico-camion"></i>Transferencias</span>
+        </aside>
+        <section class="principal">
+          <header class="cabeza"><div><strong>Productos y precios</strong><small>Todos los locales</small></div>
+            <div class="cabeza-der"><span class="pildora tenue">Exportar</span><span class="pildora acento">Nuevo producto</span></div></header>
+          <div class="admin-cuerpo">
+            
+            <table class="tabla">
+              <thead><tr><th>Producto</th><th>Local</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+              <tbody>
+                @for (r of e.filas; track r.producto + r.local) {
+                  <tr><td>{{ r.producto }}</td><td>{{ r.local }}</td><td class="cifra">{{ r.precio | dinero }}</td><td class="cifra">{{ r.stock }}</td>
+                    <td><span class="etiqueta" [class.ok]="r.estado === 'Activo'" [class.aviso]="r.estado === 'Stock bajo'">{{ r.estado }}</span></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+  }
+</div>
+
+<!-- Menú lateral del restaurante -->
+<ng-template #menuSalon let-activo="activo">
+  <p class="lat-grupo">Operación</p>
+  <span class="lat-item" [class.activo]="activo === 'Salón'"><i class="ico ico-caja"></i>Salón</span>
+  <span class="lat-item" [class.activo]="activo === 'Mesas'"><i class="ico ico-lista"></i>Mesas</span>
+  <p class="lat-grupo">Cierres</p>
+  <span class="lat-item"><i class="ico ico-billete"></i>Cierre de garzones</span>
+  <span class="lat-item"><i class="ico ico-billete"></i>Cierre de cajas</span>
+</ng-template>

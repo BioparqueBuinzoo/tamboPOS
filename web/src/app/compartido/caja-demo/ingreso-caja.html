@@ -1,0 +1,26 @@
+<div class="lado">
+  <app-marca />
+  <div class="lugar">
+    <p class="local">{{ datos().local }}</p>
+    <p class="caja">{{ datos().caja }}</p>
+  </div>
+  <span class="pildora"><b class="punto"></b>En línea</span>
+</div>
+
+<div class="formulario">
+  <div class="tarjeta">
+    <strong class="titulo">Inicia sesión</strong>
+    <small>Con tu correo y tu contraseña.</small>
+    <span class="campo" [class.foco]="!datos().clave">
+      <span>Correo</span>
+      <b>{{ datos().correo }}@if (!datos().clave) {<i class="cursor"></i>}</b>
+    </span>
+    <span class="campo" [class.foco]="datos().clave && !datos().entrando">
+      <span>Contraseña</span>
+      <b class="puntos">{{ '•'.repeat(datos().clave) }}@if (datos().clave && !datos().entrando) {<i class="cursor"></i>}</b>
+    </span>
+    <span class="boton" [class.deshabilitado]="!datos().clave" [class.presionado]="datos().entrando">
+      @if (datos().entrando) { <i class="giro"></i>Entrando… } @else { Entrar }
+    </span>
+  </div>
+</div>

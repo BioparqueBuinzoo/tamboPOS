@@ -1,0 +1,34 @@
+/* Encabezado de la maqueta: título, píldoras de conexión y folios, operador y «Ver perfil». */
+.cabeza {
+  height: 58px; flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  background: var(--fondo-blanco);
+  border-bottom: 1px solid var(--borde-claro);
+}
+.cabeza strong { font-size: 15px; display: block; }
+.cabeza-der { display: flex; align-items: center; gap: 8px; }
+.pildora {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--estado-ok-fondo); color: var(--estado-ok);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+.pildora .punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pildora[data-estado='sin-conexion'] { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
+.pildora[data-estado='sincronizando'] { background: color-mix(in oklab, var(--estado-info) 14%, white); color: var(--estado-info); }
+.pildora[data-estado='sincronizando'] .punto { animation: latido 1s ease-in-out infinite; }
+.pildora.tenue { background: var(--fondo-claro); color: var(--texto-suave); box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.pildora.acento { background: var(--app-primario); color: var(--texto-sobre-app-primario); }
+.pildora[data-tono='aviso'] { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
+.pildora[data-tono='error'] { background: var(--estado-error-fondo); color: var(--estado-error); }
+.exclamacion { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; background: currentColor; animation: latido 1.2s ease-in-out infinite; }
+.exclamacion::before { content: '!'; color: white; }
+.operador { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; margin-left: 4px; }
+.operador > b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--app-primario); color: var(--texto-sobre-app-primario); }
+.operador small { font-weight: 400; font-size: 10.5px; }
+.ver-perfil { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--texto); box-shadow: inset 0 0 0 1px var(--borde-claro); }
+/* Difuminado de la portada: lo controla quien contiene la maqueta con --filtro-difuso. Afecta a toda la pantalla. */
+.lienzo > * { filter: var(--filtro-difuso, none); }
+@keyframes latido { 50% { opacity: 0.25; } }

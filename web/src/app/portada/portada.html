@@ -1,0 +1,211 @@
+<nav class="barra" aria-label="Principal">
+  <div class="barra-in">
+    <a class="barra-marca" href="#dia" aria-label="{{ producto }}, volver al inicio"><app-marca /></a>
+    <ul class="barra-enlaces">
+      @for (n of c.navegacion; track n.ancla) { <li><a [href]="'#' + n.ancla">{{ n.texto }}</a></li> }
+    </ul>
+    <a class="boton boton-acento barra-ingresar" routerLink="/ingresar">Iniciar sesión</a>
+  </div>
+</nav>
+
+<main>
+  <app-dia />
+
+  <!-- Puente -->
+  <section class="puente" #puente aria-label="Resumen">
+    <p class="contenedor">
+      @for (p of palabras; track $index) {
+        <span [class.encendida]="$index < encendidas()">{{ p }} </span>
+      }
+    </p>
+  </section>
+
+  <div class="claro">
+    <!-- Inventario -->
+    <section id="inventario" class="area contenedor">
+      <div class="area-texto" data-aparece>
+        <p class="antetitulo">{{ c.inventario.antetitulo }}</p>
+        <h2>{{ c.inventario.titulo }}</h2>
+        <p class="area-bajada">{{ c.inventario.texto }}</p>
+      </div>
+      <div class="inventario" data-aparece="inventario">
+        <p class="inv-articulo">{{ c.inventario.articulo }}</p>
+        <p class="inv-cifra cifra">{{ cifraInventario() }}</p>
+        <p class="inv-pregunta">{{ c.inventario.pregunta }}</p>
+        <ul class="inv-movs">
+          @for (m of c.inventario.movimientos; track m.motivo) {
+            <li [style.transition-delay.ms]="300 + $index * 220" [class.ver]="inventarioVisible()">
+              <span>{{ m.motivo }}</span><b class="cifra" [class.negativo]="m.cantidad < 0">{{ signo(m.cantidad) }}</b>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Dinero -->
+    <section id="dinero" class="area-ancha">
+      <div class="contenedor centro" data-aparece>
+        <p class="antetitulo">{{ c.dinero.antetitulo }}</p>
+        <h2>{{ c.dinero.titulo }}</h2>
+        <p class="area-bajada">{{ c.dinero.texto }}</p>
+      </div>
+      <div class="contenedor dinero" data-aparece>
+        <div class="dinero-pasos" role="tablist" aria-label="Cómo se cuida el efectivo">
+          @for (p of c.dinero.pasos; track p.titulo; let i = $index) {
+            <button role="tab" type="button" class="dinero-paso" [class.activo]="i === pasoDinero()"
+                    [attr.aria-selected]="i === pasoDinero()" (click)="elegirDinero(i)">
+              <strong>{{ p.titulo }}</strong>
+              <span>{{ p.texto }}</span>
+            </button>
+          }
+        </div>
+        <div class="dinero-panel" role="tabpanel">
+          @switch (pasoDinero()) {
+            @case (0) {
+              <div class="mini" animate.enter="entra">
+                <p class="mini-titulo">Cierre de turno · Caja 1</p>
+                <p class="mini-nota">No se muestra el monto esperado.</p>
+                <p class="mini-campo"><span>Efectivo contado</span><b class="cifra">{{ c.dinero.ejemplo.declarado | dinero }}</b></p>
+                <span class="mini-boton">Enviar declaración</span>
+              </div>
+            }
+            @case (1) {
+              <div class="mini" animate.enter="entra">
+                <p class="mini-titulo">Comprobantes externos</p>
+                <p class="mini-fila"><span>Pago offline · 000123</span><b class="cifra">{{ c.dinero.ejemplo.externos | dinero }}</b></p>
+                <p class="mini-nota">Se informa aparte. No suma al efectivo esperado del cajón.</p>
+              </div>
+            }
+            @case (2) {
+              <div class="mini" animate.enter="entra">
+                <p class="mini-titulo">Revisión de Finanzas</p>
+                <p class="mini-fila"><span>Fondo inicial</span><b class="cifra">{{ c.dinero.ejemplo.fondo | dinero }}</b></p>
+                <p class="mini-fila"><span>Ventas en efectivo</span><b class="cifra">{{ c.dinero.ejemplo.ventasEfectivo | dinero }}</b></p>
+                <p class="mini-fila fuerte"><span>Efectivo esperado</span><b class="cifra">{{ esperado | dinero }}</b></p>
+                <p class="mini-fila"><span>Declarado</span><b class="cifra">{{ c.dinero.ejemplo.declarado | dinero }}</b></p>
+                <p class="mini-fila alerta"><span>{{ c.dinero.ejemplo.declarado < esperado ? 'Faltante' : 'Sobrante' }}</span>
+                  <b class="cifra">{{ esperado - c.dinero.ejemplo.declarado | dinero }}</b></p>
+              </div>
+            }
+          }
+          <button type="button" class="pausa" (click)="dineroPausado.set(!dineroPausado())"
+                  [attr.aria-label]="dineroPausado() ? 'Reanudar' : 'Pausar'">{{ dineroPausado() ? '▶' : '❚❚' }}</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tablero -->
+    <section id="tablero" class="area-ancha">
+      <div class="contenedor centro" data-aparece>
+        <p class="antetitulo">{{ c.tablero.antetitulo }}</p>
+        <h2>{{ c.tablero.titulo }}</h2>
+        <p class="area-bajada">{{ c.tablero.texto }}</p>
+      </div>
+      <div class="contenedor tablero" data-aparece>
+        @for (t of c.tablero.tarjetas; track t.titulo) {
+          <article class="tarjeta" [class.con-serie]="t.serie">
+            <header><strong>{{ t.titulo }}</strong><small>{{ t.detalle }}</small></header>
+            <p class="t-valor cifra">{{ t.valor }}</p>
+            <p class="t-nota">{{ t.nota }}</p>
+            @if (t.serie; as s) {
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                <polyline [attr.points]="trazo(s)" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+              </svg>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Lo que hace -->
+  <section id="que-hace" class="oscuro que-hace">
+    <header class="contenedor centro" data-aparece>
+      <p class="antetitulo">{{ c.loQueHace.antetitulo }}</p>
+      <h2 class="grande">{{ c.loQueHace.titulo }}</h2>
+      <p class="area-bajada">{{ c.loQueHace.bajada }}</p>
+    </header>
+    <div class="contenedor grupos">
+      @for (g of c.loQueHace.grupos; track g.titulo) {
+        <article class="grupo" data-aparece [style.transition-delay.ms]="$index * 90">
+          <h3>{{ g.titulo }}</h3>
+          <ul>
+            @for (it of g.items; track it.titulo) { <li><strong>{{ it.titulo }}</strong><span>{{ it.texto }}</span></li> }
+          </ul>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- Rubros -->
+  <section id="rubros" class="oscuro rubros">
+    <div class="contenedor">
+      <h2 class="grande centro" data-aparece>{{ c.rubros.titulo }}</h2>
+      <div class="pestanas" role="tablist" aria-label="Rubros" (keydown)="teclaRubro($event)">
+        @for (r of c.rubros.lista; track r.nombre; let i = $index) {
+          <button role="tab" type="button" class="pestana" [class.activa]="i === rubro()" [attr.aria-selected]="i === rubro()"
+                  [attr.tabindex]="i === rubro() ? 0 : -1" [attr.aria-controls]="'panel-rubro'" (click)="elegirRubro(i)">{{ r.nombre }}</button>
+        }
+      </div>
+      <div id="panel-rubro" class="rubro" role="tabpanel">
+        <div class="rubro-cabeza">
+          <h3>{{ rubroActual().titulo }}</h3>
+          <ul>@for (p of rubroActual().puntos; track p) { <li>{{ p }}</li> }</ul>
+        </div>
+        @if (vistasRubro(); as vistas) {
+          <div class="vistas" role="group" aria-label="Forma de trabajar">
+            @for (v of vistas; track v.nombre; let i = $index) {
+              <button type="button" class="vista" [class.activa]="i === vista()" [attr.aria-pressed]="i === vista()" (click)="vista.set(i)">{{ v.nombre }}</button>
+            }
+          </div>
+        }
+        <app-caja-demo [pantalla]="pantallaRubro()" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="preguntas" class="oscuro preguntas">
+    <div class="contenedor preguntas-in">
+      <h2 class="grande" data-aparece>{{ c.preguntas.titulo }}</h2>
+      <div class="lista-preguntas">
+        @for (p of c.preguntas.lista; track p.pregunta) {
+          <details>
+            <summary>{{ p.pregunta }}<span aria-hidden="true">+</span></summary>
+            <p>{{ p.respuesta }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section id="cierre" class="oscuro cierre">
+    <div class="cierre-fondo" aria-hidden="true"><app-fondo-ciudad /></div>
+    <div class="contenedor">
+      <h2 class="grande centro" data-aparece>{{ c.cierre.titulo }}</h2>
+      <div class="cierre-tarjetas">
+        @for (t of c.cierre.tarjetas; track t.titulo) {
+          <article class="cierre-tarjeta" data-aparece>
+            <p class="antetitulo">{{ t.antetitulo }}</p>
+            <h3>{{ t.titulo }}</h3>
+            <p>{{ t.texto }}</p>
+            @if (t.destino === 'ingresar') {
+              <a class="boton boton-acento" routerLink="/ingresar">{{ t.boton }}</a>
+            } @else {
+              <a class="boton boton-contorno" href="#preguntas">{{ t.boton }}</a>
+            }
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie-in">
+    <app-marca [chica]="true" />
+    @for (e of c.pie.enlaces; track e.texto) { <a [href]="'#' + e.ancla">{{ e.texto }}</a> }
+    <span>© {{ anio }} {{ producto }}</span>
+  </div>
+</footer>
