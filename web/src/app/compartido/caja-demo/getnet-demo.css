@@ -1,6 +1,6 @@
 /*
- * Máquina Getnet con la app de tamboPOS. Carcasa propia y neutra (sin marcas de terceros):
- * cabezal con impresora y lector, cuerpo grafito y pantalla de 360×700 dibujada a escala (--pe).
+ * Máquina Getnet con la app de tamboPOS. Carcasa roja, sin logotipos de terceros:
+ * cabezal con impresora y lector, cuerpo rojo y pantalla de 360×700 dibujada a escala (--pe).
  */
 :host { display: block; flex: 1; min-width: 0; height: 100%; }
 p, ul, ol { margin: 0; padding: 0; list-style: none; }
@@ -9,7 +9,7 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
 
 .maquinas {
   --pe: 0.6;
-  --carcasa: #2b3234;
+  --carcasa: #d8161d;
   height: 100%;
   display: flex; justify-content: center; align-items: flex-end; gap: 52px;
   padding-bottom: 18px;
