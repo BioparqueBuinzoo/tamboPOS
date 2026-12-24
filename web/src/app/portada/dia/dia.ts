@@ -15,8 +15,8 @@ import { FondoCiudad } from '../../compartido/fondo-ciudad';
 import type { Pantalla } from '../../../tema/tipos';
 
 /** Alto (en pantallas) del tramo de apertura y de cada paso de una escena. */
-/** Segundos sin desplazarse antes de mostrar «Desplázate para avanzar el día». */
-const ESPERA_AVISO_MS = 2500;
+/** Tiempo sin desplazarse antes de volver a «Desplázate para avanzar el día». */
+const ESPERA_AVISO_MS = 3000;
 const ALTO_INTRO = 1.3;
 const ALTO_BASE_ESCENA = 0.7;
 const ALTO_POR_PASO = 0.8;
@@ -107,12 +107,14 @@ export class Dia {
   protected readonly reloj = signal(this.formatoHora(minutos(this.escenas[0]!.hora)));
 
   protected readonly escena = computed(() => this.escenas[this.indice()]!);
-  /** Botón flotante «Salta el día completo»: visible dentro del recorrido, hasta llegar a la última escena. */
-  private readonly enDia = signal(true);
-  protected readonly puedeSaltar = computed(() => this.enDia() && this.indice() < this.escenas.length - 1);
-  /** Aviso «Desplázate»: aparece si el usuario se queda quieto dentro del recorrido; se esconde al avanzar. */
+  /**
+   * Guía flotante, visible dentro del recorrido. Quieto: «Desplázate para avanzar el día».
+   * Desplazándose: «Salta el día completo». Con el puntero o el foco encima no cambia.
+   */
+  protected readonly enDia = signal(true);
   private readonly quieto = signal(false);
-  protected readonly pedirAvance = computed(() => this.enDia() && this.quieto());
+  protected readonly guiaFija = signal(false);
+  protected readonly modoGuia = computed(() => (this.quieto() && !this.guiaFija() ? 'quieto' : 'avanza'));
   /** La caja de portada se ve solo arriba; al empezar a bajar la reemplaza el primer paso (el inicio de sesión). */
   private readonly enPortada = signal(true);
   protected readonly fotograma = computed(() => {
@@ -158,6 +160,8 @@ export class Dia {
         this.quieto.set(false);
         espera = setTimeout(() => this.quieto.set(true), ESPERA_AVISO_MS);
       };
+      // Al cargar, sin haberse movido, ya invita a desplazarse.
+      const inicial = setTimeout(() => this.quieto.set(true), 900);
       const pedir = () => {
         if (pendiente) return;
         pendiente = true;
@@ -170,8 +174,8 @@ export class Dia {
       addEventListener('scroll', esperar, { passive: true });
       addEventListener('resize', pedir);
       this.actualizar();
-      esperar();
       destroy.onDestroy(() => {
+        clearTimeout(inicial);
         clearTimeout(espera);
         removeEventListener('scroll', esperar);
         removeEventListener('scroll', pedir);

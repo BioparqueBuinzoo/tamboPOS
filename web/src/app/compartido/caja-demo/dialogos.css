@@ -67,10 +67,10 @@
 .b-campo small { font-size: 10.5px; font-weight: 500; }
 .b-campo.vacio { box-shadow: inset 0 0 0 1px var(--borde-claro); }
 .papelera { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; background: var(--estado-error-fondo); color: var(--estado-error); }
-.resultado { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; text-align: center; }
-.resultado.ok { background: var(--estado-ok-fondo); color: var(--estado-ok); }
-.resultado.falta { background: var(--estado-error-fondo); color: var(--estado-error); }
-.resultado.sobra { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
+span.resultado { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; text-align: center; }
+span.resultado.ok { background: var(--estado-ok-fondo); color: var(--estado-ok); }
+span.resultado.falta { background: var(--estado-error-fondo); color: var(--estado-error); }
+span.resultado.sobra { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
 .incidencia { font-size: 12px; padding: 10px 12px; border-radius: 10px; background: var(--estado-error-fondo); color: var(--estado-error); }
 .bodega .e-pie .ok-texto { flex: 1; }
 

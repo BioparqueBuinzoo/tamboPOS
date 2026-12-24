@@ -1,14 +1,18 @@
 <section id="dia" #seccion class="dia" [style.height]="'calc(' + altoTotal + ' * 100svh)'" [attr.aria-label]="'Un día con ' + producto">
   <a class="saltar boton boton-acento" href="#despues">Saltar el recorrido</a>
-  <p class="desplazate" [class.visible]="pedirAvance()" aria-hidden="true">
-    <span class="raton"><i></i></span>
-    Desplázate para avanzar el día
-  </p>
-  <button type="button" class="saltar-dia" [class.visible]="puedeSaltar()" [attr.aria-hidden]="!puedeSaltar()"
-          [attr.tabindex]="puedeSaltar() ? null : -1" (click)="saltarDia()">
-    <span class="raton" aria-hidden="true"><i></i></span>
-    Salta el día completo <span class="flechas" aria-hidden="true">»</span>
-  </button>
+  <!-- Guía flotante: quieto, invita a desplazarse; en movimiento, ofrece saltar el día. -->
+  <div class="guia-dia" [class.visible]="enDia()" [attr.data-modo]="modoGuia()">
+    <p class="guia-capa guia-quieto" aria-hidden="true">
+      <span class="raton"><i></i></span>
+      Desplázate para avanzar el día
+    </p>
+    <button type="button" class="guia-capa guia-saltar" (click)="saltarDia()"
+            [attr.aria-hidden]="!enDia()" [attr.tabindex]="enDia() ? null : -1"
+            (pointerenter)="guiaFija.set(true)" (pointerleave)="guiaFija.set(false)"
+            (focus)="guiaFija.set(true)" (blur)="guiaFija.set(false)">
+      Salta el día completo <span class="flecha" aria-hidden="true">»</span>
+    </button>
+  </div>
   <div class="escena">
     <div class="fondo" #fondo aria-hidden="true"><app-fondo-ciudad /></div>
 

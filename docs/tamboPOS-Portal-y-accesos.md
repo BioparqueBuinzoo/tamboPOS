@@ -56,15 +56,15 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 | 5 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. | [Devoluciones](UX-UI.md#devoluciones) |
 | 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
 | 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. | [Getnet y cocina](Getnet-y-cocina.md) |
-| 8 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
-| 9 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. | [Getnet y cocina](Getnet-y-cocina.md) |
-| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. | Pantallas propias de Restaurante |
-| 11 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
-| 12 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
-| 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
+| 8 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
+| 9 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
+| 10 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
+| 11 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
+| 12 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. | [Getnet y cocina](Getnet-y-cocina.md) |
+| 13 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. | Pantallas propias de Restaurante |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
 
-Un botón flotante, «Salta el día completo», acompaña todo el recorrido y pasa de un salto a la sección que sigue al día. Si el usuario se queda quieto unos segundos aparece «Desplázate para avanzar el día», con un ratón animado; se esconde al desplazarse.
+Abajo, al centro, un solo aviso sutil cambia según lo que hace el usuario: si se queda quieto aparece «Desplázate para avanzar el día»; mientras se desplaza aparece el botón «Salta el día completo», que pasa de un salto a la sección que sigue al día. El Restaurante va al final de la tarde, entre el cierre ciego y Finanzas.
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 

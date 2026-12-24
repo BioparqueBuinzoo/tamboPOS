@@ -454,7 +454,7 @@ const voucherGarzon = {
   titulo: 'Comprobante de venta',
   comercio: 'Restaurante',
   terminal: 'Getnet 1',
-  fecha: '24/12/26 15:04',
+  fecha: '24/12/26 19:44',
   tarjeta: 'Crédito ****2231',
   autorizacion: '208417',
 };
@@ -717,44 +717,6 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '13:40', horaFin: '13:52', lugar: 'Restaurante',
-        titulo: 'El garzón abre la mesa y envía las rondas a cocina.',
-        texto: 'Abre la mesa desde el plano, envía la primera ronda y después la segunda. Solo viaja lo nuevo y las rondas enviadas siguen en la cuenta.',
-        pasos: [
-          planoAbrirMesa,
-          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 1', lineas: rondaUno.map((l) => ({ ...l, estado: 'nueva' as const })) },
-          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 1', lineas: rondaUno, aviso: { tipo: 'ok', texto: 'Ronda 1 enviada · Comandas a cocina y barra' } },
-          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 2', lineas: [...rondaUno, ...rondaDos] },
-          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 2', lineas: [...rondaUno, ...rondaDos.map((l) => ({ ...l, estado: 'enviada' as const }))],
-            modal: { tipo: 'kds', estacion: 'Parrilla', pedidos: [
-              { titulo: 'Mesa 7 · Ronda 2', detalle: ['1 Lomo vetado · A punto', '1 Pollo grillado · Sin salsa'], estado: 'Confirmado', minutos: 0 },
-              { titulo: 'Mesa 10 · Ronda 1', detalle: ['2 Menú infantil'], estado: 'En preparación', minutos: 6 } ] } },
-          planoMesaAbierta,
-        ],
-      },
-      {
-        hora: '14:05', horaFin: '14:09', lugar: 'Restaurante',
-        titulo: 'El garzón también toma el pedido en la máquina Getnet.',
-        texto: 'Se identifica con su ID, ve sus mesas asignadas, abre una mesa y envía la ronda a cocina.',
-        pasos: [
-          garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '14:05'),
-          garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '14:06'),
-          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda' }, '14:08'),
-          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda',
-            aviso: 'Ronda 1 enviada · comandas a cocina y barra' }, '14:09'),
-        ],
-      },
-      {
-        hora: '15:10', horaFin: '15:12', lugar: 'Restaurante',
-        titulo: 'El cajero cierra la mesa con el voucher del garzón.',
-        texto: 'El garzón cobró en su máquina Getnet y entrega el voucher. El cajero anota el N° de operación y cierra la mesa.',
-        pasos: [
-          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', comprobante: '000187', estado: 'listo', voucher: voucherGarzon } },
-          { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa 7 cerrada', boleta: 'Boleta 000321', pedido: '',
-            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ] } },
-        ],
-      },
-      {
         hora: '16:10', horaFin: '16:12', lugar: 'Retail',
         titulo: 'El beneficio se reserva antes de cobrar.',
         texto: 'La caja aplica el descuento del colaborador y cobra solo el neto. Un pago dudoso se recupera sin descontar dos veces.',
@@ -788,7 +750,45 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '18:45', horaFin: '18:52', lugar: 'Finanzas',
+        hora: '18:40', horaFin: '18:52', lugar: 'Restaurante',
+        titulo: 'El garzón abre la mesa y envía las rondas a cocina.',
+        texto: 'Abre la mesa desde el plano, envía la primera ronda y después la segunda. Solo viaja lo nuevo y las rondas enviadas siguen en la cuenta.',
+        pasos: [
+          planoAbrirMesa,
+          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 1', lineas: rondaUno.map((l) => ({ ...l, estado: 'nueva' as const })) },
+          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 1', lineas: rondaUno, aviso: { tipo: 'ok', texto: 'Ronda 1 enviada · Comandas a cocina y barra' } },
+          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 2', lineas: [...rondaUno, ...rondaDos] },
+          { ...cajaSalon, ticket: 'Mesa 7 · Ronda 2', lineas: [...rondaUno, ...rondaDos.map((l) => ({ ...l, estado: 'enviada' as const }))],
+            modal: { tipo: 'kds', estacion: 'Parrilla', pedidos: [
+              { titulo: 'Mesa 7 · Ronda 2', detalle: ['1 Lomo vetado · A punto', '1 Pollo grillado · Sin salsa'], estado: 'Confirmado', minutos: 0 },
+              { titulo: 'Mesa 10 · Ronda 1', detalle: ['2 Menú infantil'], estado: 'En preparación', minutos: 6 } ] } },
+          planoMesaAbierta,
+        ],
+      },
+      {
+        hora: '19:05', horaFin: '19:09', lugar: 'Restaurante',
+        titulo: 'El garzón también toma el pedido en la máquina Getnet.',
+        texto: 'Se identifica con su ID, ve sus mesas asignadas, abre una mesa y envía la ronda a cocina.',
+        pasos: [
+          garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '19:05'),
+          garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '19:06'),
+          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda' }, '19:08'),
+          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda',
+            aviso: 'Ronda 1 enviada · comandas a cocina y barra' }, '19:09'),
+        ],
+      },
+      {
+        hora: '19:50', horaFin: '19:52', lugar: 'Restaurante',
+        titulo: 'El cajero cierra la mesa con el voucher del garzón.',
+        texto: 'El garzón cobró en su máquina Getnet y entrega el voucher. El cajero anota el N° de operación y cierra la mesa.',
+        pasos: [
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', comprobante: '000187', estado: 'listo', voucher: voucherGarzon } },
+          { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa 7 cerrada', boleta: 'Boleta 000321', pedido: '',
+            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ] } },
+        ],
+      },
+      {
+        hora: '20:05', horaFin: '20:12', lugar: 'Finanzas',
         titulo: 'Finanzas ve la diferencia y la explica.',
         texto: 'Una venta con débito quedó como efectivo. Finanzas la corrige con permiso de Supervisor y queda auditada, sin otro cobro.',
         pasos: [ finanzas('revisando'), finanzas('cambiada'), finanzas('autorizada') ],

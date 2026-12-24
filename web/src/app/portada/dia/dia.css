@@ -6,69 +6,70 @@
 }
 .saltar:focus-visible { transform: none; }
 
-/* Aviso «Desplázate»: aparece cuando el usuario deja de avanzar y se va al desplazarse */
-.desplazate {
-  position: fixed; z-index: 39; margin: 0;
-  left: max(clamp(1.25rem, 3vw, 3rem), calc((100vw - 82rem) / 2)); bottom: clamp(1.25rem, 4svh, 2.5rem);
-  display: flex; align-items: center; gap: 0.9rem;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap;
-  color: var(--texto-sobre-oscuro); text-shadow: 0 1px 10px rgb(0 0 0 / 0.55);
-  pointer-events: none;
-  opacity: 0; translate: 0 10px;
-  transition: opacity 300ms var(--ease-out), translate 300ms var(--ease-out);
+/* Guía flotante: una sola píldora abajo al centro; su contenido cambia según si el usuario se mueve. */
+.guia-dia {
+  --guia-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: fixed; left: 50%; bottom: clamp(1rem, 3svh, 2rem); z-index: 40;
+  display: grid;
+  opacity: 0; visibility: hidden; translate: -50% 10px;
+  transition: opacity 220ms var(--guia-ease), translate 220ms var(--guia-ease), visibility 0s linear 220ms;
 }
-.desplazate.visible { opacity: 0.9; translate: 0 0; transition-duration: 600ms; }
+.guia-dia.visible { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; }
 
-/* Ratón con la rueda que baja: lo comparten el aviso y el botón de saltar */
+.guia-capa {
+  grid-area: 1 / 1; justify-self: center; margin: 0;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  height: 2.75rem; padding: 0 1.15rem 0 0.95rem; border: 0; border-radius: 999px;
+  font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap;
+  color: var(--texto-sobre-oscuro);
+  background: rgb(6 24 20 / 0.74);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 30px -14px rgb(0 0 0 / 0.7);
+  transition: opacity 240ms var(--guia-ease), transform 240ms var(--guia-ease), filter 240ms var(--guia-ease);
+}
+/* La capa que se va sale más rápido que la que entra. */
+.guia-dia[data-modo='quieto'] .guia-saltar,
+.guia-dia[data-modo='avanza'] .guia-quieto {
+  opacity: 0; transform: translateY(6px) scale(0.97); filter: blur(3px); pointer-events: none;
+  transition-duration: 150ms;
+}
+.guia-dia[data-modo='quieto'] .guia-saltar { visibility: hidden; transition: opacity 150ms, transform 150ms, filter 150ms, visibility 0s linear 150ms; }
+
+.guia-saltar { cursor: pointer; padding-right: 0.45rem; }
+.guia-saltar .flecha {
+  display: grid; place-items: center; width: 1.85rem; height: 1.85rem; border-radius: 50%;
+  font-size: 1rem; letter-spacing: 0; line-height: 1;
+  background: var(--acento); color: var(--texto-sobre-acento);
+  transition: transform 200ms var(--guia-ease);
+}
+.guia-saltar:active { transform: scale(0.97); transition-duration: 120ms; }
+.guia-saltar:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .guia-saltar:hover { background: rgb(6 24 20 / 0.88); }
+  .guia-saltar:hover .flecha { transform: translateX(2px); }
+}
+
+/* Ratón con la rueda que baja */
 .raton {
-  position: relative; flex: none; display: block; width: 22px; height: 34px;
-  border: 2px solid currentColor; border-radius: 12px; opacity: 0.9;
+  position: relative; flex: none; display: block; width: 16px; height: 24px;
+  border: 1.5px solid currentColor; border-radius: 9px; opacity: 0.85;
 }
 .raton i {
-  position: absolute; left: 50%; top: 6px; width: 4px; height: 6px; margin-left: -2px;
-  border-radius: 2px; background: currentColor;
-  animation: rueda 1.8s var(--ease-out) infinite;
+  position: absolute; left: 50%; top: 4px; width: 3px; height: 5px; margin-left: -1.5px;
+  border-radius: 2px; background: var(--acento);
+  animation: rueda 1.8s var(--guia-ease) infinite;
 }
 @keyframes rueda {
   0% { opacity: 0; translate: 0 -2px; }
   25% { opacity: 1; }
-  70% { opacity: 0; translate: 0 12px; }
-  100% { opacity: 0; translate: 0 12px; }
+  70%, 100% { opacity: 0; translate: 0 9px; }
 }
-
-/* Botón flotante: salta el recorrido y pasa a lo que sigue */
-.saltar-dia {
-  position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 3svh, 2rem); z-index: 40;
-  display: inline-flex; align-items: center; gap: 0.75rem; white-space: nowrap;
-  padding: 0.7rem 1.5rem 0.7rem 1rem; border: 0; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
-  background: var(--acento); color: var(--texto-sobre-acento);
-  box-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.08);
-  opacity: 0; visibility: hidden; translate: 0 12px;
-  transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out), scale 160ms var(--ease-out), visibility 0s linear 260ms;
-}
-.saltar-dia.visible { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
-.saltar-dia:hover { scale: 1.03; background: var(--acento-hover); }
-.saltar-dia:active { scale: 0.97; }
-.saltar-dia:focus-visible { outline: 3px solid var(--texto-sobre-oscuro); outline-offset: 3px; }
-.saltar-dia .raton { width: 18px; height: 28px; border-radius: 10px; }
-.saltar-dia .raton i { top: 5px; }
-.saltar-dia .flechas { font-size: 1.4em; line-height: 1; letter-spacing: 0; animation: empuje 1.8s var(--ease-out) infinite; }
-@keyframes empuje { 0%, 100% { translate: 0 0; } 50% { translate: 4px 0; } }
-@media (max-width: 899px) {
-  .saltar-dia { right: 50%; translate: 50% 12px; }
-  .saltar-dia.visible { translate: 50% 0; }
-  .desplazate {
-    left: 50%; translate: -50% 10px; bottom: calc(clamp(1rem, 3svh, 2rem) + 4.25rem);
-    padding: 0.55rem 1rem; border-radius: 999px; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(6px);
-    font-size: 0.66rem; letter-spacing: 0.16em; gap: 0.7rem;
-  }
-  .desplazate.visible { translate: -50% 0; }
-  .desplazate .raton { width: 18px; height: 28px; border-radius: 10px; }
+@media (max-width: 599px) {
+  .guia-capa { font-size: 0.62rem; letter-spacing: 0.16em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .raton i, .saltar-dia .flechas { animation: none; }
-  .raton i { opacity: 1; }
+  .raton i { animation: none; opacity: 1; }
+  .guia-capa, .guia-dia[data-modo] .guia-capa { transform: none; filter: none; }
 }
 
 .escena {
