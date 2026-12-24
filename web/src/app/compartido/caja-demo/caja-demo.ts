@@ -17,6 +17,7 @@ import { DineroPipe, iniciales } from '../formato';
 import { Marca } from '../marca';
 import { ComandasPapel } from './comandas-papel';
 import { GestionVista } from './gestion-vista';
+import { GetnetDemo } from './getnet-demo';
 import { IngresoCaja } from './ingreso-caja';
 import { MovilDemo } from './movil-demo';
 import { PlanoSalonComponent } from './plano-salon';
@@ -31,7 +32,7 @@ export const ALTO_LIENZO = 660;
  */
 @Component({
   selector: 'app-caja-demo',
-  imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja, GestionVista, MovilDemo],
+  imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja, GestionVista, MovilDemo, GetnetDemo],
   templateUrl: './caja-demo.html',
   styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css'],
   host: { 'aria-hidden': 'true', '[style.--alto-lienzo.px]': 'alto' },

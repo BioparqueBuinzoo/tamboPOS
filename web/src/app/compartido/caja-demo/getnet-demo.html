@@ -1,0 +1,173 @@
+<div class="maquinas" [class.unica]="unica()">
+  @for (m of datos().maquinas; track $index) {
+    @let v = m.vista;
+    <div class="equipo">
+      <!-- Boleta que sale por la impresora de la máquina -->
+      @if (v.tipo === 'aprobado') {
+        <div class="papel" [attr.data-impresion]="v.impresion">
+          <div class="boleta">
+            <strong>BOLETA ELECTRÓNICA</strong>
+            <span>N° {{ v.boleta.replace('Boleta ', '') }}</span>
+            <small>{{ v.lineas.length }} {{ v.lineas.length === 1 ? 'línea' : 'líneas' }} · Tarjeta •••• {{ v.tarjeta }}</small>
+            <hr />
+            <p class="b-total"><span>TOTAL</span><span>{{ v.total | dinero }}</span></p>
+            @if (v.pedido) { <b class="b-pedido">PEDIDO {{ v.pedido }}</b> }
+          </div>
+        </div>
+      }
+
+      <div class="cabezal"><span class="ranura"></span><span class="lector-tarjeta"></span></div>
+      <div class="cuerpo">
+        <span class="camara-frontal"></span>
+        <div class="vidrio">
+          <div class="pantalla">
+            <div class="estado-android"><span>{{ m.hora }}</span><span class="iconos"><i class="senal"></i><i class="bateria"></i></span></div>
+
+            <header class="g-cabeza">
+              <div class="g-titulo">
+                <strong>{{ m.local }}</strong>
+                <small>{{ m.equipo }}{{ v.tipo !== 'mesas' ? ' · ' + v.cuenta : '' }}</small>
+              </div>
+              <span class="pildora" [attr.data-estado]="m.conexion"><b class="punto"></b>{{ m.conexion === 'en-linea' ? 'En línea' : 'Sin internet' }}</span>
+              <b class="avatar">{{ iniciales(m.operador) }}</b>
+            </header>
+
+            @switch (v.tipo) {
+              @case ('catalogo') {
+                <main class="g-cuerpo">
+                  <div class="lector"><span><i class="lupa"></i>Escanea o busca</span><b>+</b></div>
+                  <div class="chips">
+                    @for (g of v.grupos; track g; let i = $index) { <span [class.activo]="i === 0">{{ g }}</span> }
+                  </div>
+                  <div class="productos">
+                    @for (p of v.productos; track p.nombre) {
+                      @let n = enCuenta(v.lineas, p.nombre);
+                      <div class="producto" [class.elegido]="n > 0">
+                        <div class="foto" [style.background]="'var(--categoria-' + p.categoria + ')'">
+                          <span>{{ p.nombre[0] }}</span>
+                          @if (n) { <em>{{ n }}</em> }
+                        </div>
+                        <strong>{{ p.nombre }}</strong>
+                        <b>{{ p.precio | dinero }}</b>
+                      </div>
+                    }
+                  </div>
+                </main>
+                <footer class="g-barra">
+                  <span><small>{{ v.cuenta }} · {{ piezas(v.lineas) }} {{ piezas(v.lineas) === 1 ? 'producto' : 'productos' }}</small><b>{{ total(v.lineas) | dinero }}</b></span>
+                  <span class="accion">Ver cuenta ›</span>
+                </footer>
+              }
+
+              @case ('cuenta') {
+                <main class="g-cuerpo">
+                  <p class="c-cab"><strong>{{ v.cuenta }}</strong><small>{{ v.detalle }}</small></p>
+                  <section class="tarjeta">
+                    @for (l of v.lineas; track l.nombre) {
+                      <div class="linea">
+                        <b class="cant">{{ l.cantidad }}</b>
+                        <span><strong>{{ l.nombre }}</strong>@if (l.detalle) { <small>{{ l.detalle }}</small> }</span>
+                        <b>{{ l.cantidad * l.precio | dinero }}</b>
+                      </div>
+                    }
+                  </section>
+                  <section class="resumen">
+                    <p class="fila"><span>Subtotal</span><span>{{ total(v.lineas) | dinero }}</span></p>
+                    <p class="fila tenue"><span>IVA incluido</span><span>{{ iva(v.lineas) | dinero }}</span></p>
+                    <p class="fila total"><span>Total</span><b>{{ total(v.lineas) | dinero }}</b></p>
+                  </section>
+                  <p class="nota">Al cobrar, el monto pasa solo a la app de pago de esta máquina. No se vuelve a digitar.</p>
+                </main>
+                <footer class="g-acciones">
+                  <span class="accion ancha">Cobrar {{ total(v.lineas) | dinero }}</span>
+                  <span class="secundaria">Seguir agregando</span>
+                </footer>
+              }
+
+              @case ('cobrando') {
+                <main class="g-cuerpo centrado">
+                  <small>{{ v.cuenta }}</small>
+                  <b class="monto">{{ v.total | dinero }}</b>
+                  <span class="giro"></span>
+                  <strong class="espera">Esperando el pago</strong>
+                  <small>El cliente acerca, inserta o desliza su tarjeta en esta máquina.</small>
+                  <ul class="pasos">
+                    <li class="hecho">Intento de cobro registrado</li>
+                    <li class="hecho">Monto enviado a la app de pago</li>
+                    <li class="actual">Esperando la respuesta</li>
+                  </ul>
+                  <p class="aviso">Si la app se cierra, tamboPOS busca este pago antes de permitir otro cobro.</p>
+                </main>
+              }
+
+              @case ('aprobado') {
+                <main class="g-cuerpo centrado">
+                  <span class="visto">✓</span>
+                  <strong class="espera">Pago aprobado</strong>
+                  <b class="monto">{{ v.total | dinero }}</b>
+                  <div class="datos">
+                    <span><small>Tarjeta</small><b>•••• {{ v.tarjeta }}</b></span>
+                    <span><small>N° de aprobación</small><b>{{ v.aprobacion }}</b></span>
+                  </div>
+                  <ul class="pasos">
+                    <li [class.hecho]="v.impresion === 'impresa'" [class.actual]="v.impresion === 'imprimiendo'">
+                      {{ v.boleta }} · {{ v.impresion === 'impresa' ? 'impresa en esta máquina' : 'imprimiendo aquí' }}
+                    </li>
+                    @if (v.pedido) {
+                      <li class="hecho">Pedido {{ v.pedido }} · comandas a cocina y armado</li>
+                    } @else {
+                      <li class="hecho">Cuenta cerrada · una sola venta</li>
+                    }
+                  </ul>
+                </main>
+                <footer class="g-acciones">
+                  <span class="accion ancha">Nueva venta</span>
+                  <span class="secundaria">Reimprimir boleta</span>
+                </footer>
+              }
+
+              @case ('mesas') {
+                <main class="g-cuerpo">
+                  <div class="chips">
+                    <span class="activo">{{ v.zona }}</span><span>Terraza</span><span>Mis mesas</span>
+                  </div>
+                  <div class="mesas">
+                    @for (x of v.mesas; track x.nombre) {
+                      <div class="mesa" [attr.data-estado]="x.estado">
+                        <strong>{{ x.nombre }}</strong>
+                        <small>{{ x.detalle }}</small>
+                        @if (x.total) { <b>{{ x.total | dinero }}</b> }
+                      </div>
+                    }
+                  </div>
+                  <p class="leyenda"><span data-estado="libre">Libre</span><span data-estado="ocupada">Ocupada</span><span data-estado="por-cobrar">Por cobrar</span></p>
+                </main>
+                <footer class="g-barra">
+                  <span><small>Garzón</small><b class="chico">{{ m.operador }}</b></span>
+                  <span class="accion">Abrir mesa</span>
+                </footer>
+              }
+            }
+
+            <nav class="nav-android"><i class="atras"></i><i class="inicio"></i><i class="recientes"></i></nav>
+          </div>
+        </div>
+        <span class="parlante"></span>
+      </div>
+    </div>
+  }
+
+  @if (unica() && datos().flujo; as flujo) {
+    <aside class="flujo">
+      <p class="f-titulo">En tamboPOS</p>
+      <ol>
+        @for (p of flujo; track p.texto) {
+          <li [attr.data-estado]="p.estado">
+            <i></i>
+            <span><strong>{{ p.texto }}</strong>@if (p.detalle) { <small>{{ p.detalle }}</small> }</span>
+          </li>
+        }
+      </ol>
+    </aside>
+  }
+</div>

@@ -230,6 +230,7 @@ export type Pantalla =
   | { tipo: 'kds'; modal: Modal & { tipo: 'kds' } }
   | Gestion
   | Movil
+  | MaquinaGetnet
   | PlanoSalon
   | ComandasImpresas
   | Ingreso;
@@ -446,6 +447,34 @@ export interface Telefono {
     | { tipo: 'autorizacion'; descuento: string; sobre: number; pide: string; quedan: string; ventaHoy: string }
     | { tipo: 'tablero'; ventaHoy: string; cambio: string; locales: { nombre: string; valor: number; texto: string }[]; reponer: { nombre: string; hay: number; reponer: number }[] }
     | { tipo: 'conteo'; origen: string; lineas: { nombre: string; despachado: number; contado: number }[] };
+}
+
+/* ------------------------------------------- App en la máquina Getnet */
+
+/**
+ * Máquinas Getnet con la app de tamboPOS (App to App), dibujadas a escala.
+ * La pantalla es la misma caja en formato vertical: catálogo, cuenta, cobro y resultado.
+ */
+export interface MaquinaGetnet {
+  tipo: 'getnet';
+  maquinas: Maquina[];
+  /** Con una sola máquina, lo que pasa en el sistema a su lado (paso hecho, actual o pendiente). */
+  flujo?: { texto: string; detalle?: string; estado: 'hecho' | 'actual' | 'pendiente' }[];
+}
+
+export interface Maquina {
+  local: string; // «AABB · Fast Food»
+  equipo: string; // «Getnet 2»
+  operador: string;
+  hora: string; // reloj de la barra de estado
+  conexion: 'en-linea' | 'sin-conexion';
+  vista:
+    | { tipo: 'catalogo'; cuenta: string; grupos: string[]; productos: Producto[]; lineas: Linea[] }
+    | { tipo: 'cuenta'; cuenta: string; detalle: string; lineas: Linea[] }
+    | { tipo: 'cobrando'; cuenta: string; total: number }
+    | { tipo: 'aprobado'; cuenta: string; total: number; tarjeta: string; aprobacion: string; boleta: string; pedido?: string;
+        impresion: 'imprimiendo' | 'impresa'; lineas: Linea[] }
+    | { tipo: 'mesas'; zona: string; mesas: { nombre: string; estado: 'libre' | 'ocupada' | 'por-cobrar'; detalle: string; total?: number }[] };
 }
 
 /* ----------------------------------------------------------------- Acceso */

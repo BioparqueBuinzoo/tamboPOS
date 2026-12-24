@@ -1,5 +1,9 @@
 <section id="dia" #seccion class="dia" [style.height]="'calc(' + altoTotal + ' * 100svh)'" [attr.aria-label]="'Un día con ' + producto">
   <a class="saltar boton boton-acento" href="#despues">Saltar el recorrido</a>
+  <button type="button" class="saltar-dia boton boton-acento" [class.visible]="puedeSaltar()" [attr.aria-hidden]="!puedeSaltar()"
+          [attr.tabindex]="puedeSaltar() ? null : -1" (click)="saltarDia()">
+    Salta el día completo <span class="flechas" aria-hidden="true">»</span>
+  </button>
   <div class="escena">
     <div class="fondo" #fondo aria-hidden="true"><app-fondo-ciudad /></div>
 

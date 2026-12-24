@@ -44,12 +44,15 @@ const ZONAS: Record<string, Zona> = {
   devolucion: { x: 150, y: 40, w: 740, h: 580 },
   efectivo: { x: 290, y: 30, w: 460, h: 600 },
   bodega: { x: 190, y: 20, w: 660, h: 620 },
+  getnet: { x: 170, y: 0, w: 700, h: ALTO_LIENZO },
 };
 
 /** Elige a qué parte de la pantalla mirar según lo que pasa en el paso. */
 function zona(p: Pantalla): Zona {
   // Bodega con un diálogo encima: se acerca al diálogo.
   if ('tipo' in p && p.tipo === 'gestion' && p.dialogo) return ZONAS['bodega']!;
+  // Una máquina Getnet con su flujo al lado: se acerca a ambos.
+  if ('tipo' in p && p.tipo === 'getnet' && p.maquinas.length === 1) return ZONAS['getnet']!;
   // Login, plano del salón y demás pantallas completas: se ven enteras.
   if (!('modo' in p)) return ZONAS['todo']!;
   const f = p;
@@ -97,6 +100,9 @@ export class Dia {
   protected readonly reloj = signal(this.formatoHora(minutos(this.escenas[0]!.hora)));
 
   protected readonly escena = computed(() => this.escenas[this.indice()]!);
+  /** Botón flotante «Salta el día completo»: visible dentro del recorrido, hasta llegar a la última escena. */
+  private readonly enDia = signal(true);
+  protected readonly puedeSaltar = computed(() => this.enDia() && this.indice() < this.escenas.length - 1);
   /** La caja de portada se ve solo arriba; al empezar a bajar la reemplaza el primer paso (el inicio de sesión). */
   private readonly enPortada = signal(true);
   protected readonly fotograma = computed(() => {
@@ -157,7 +163,9 @@ export class Dia {
   private actualizar() {
     const seccion = this.seccion().nativeElement;
     const vh = innerHeight;
-    const desplazado = -seccion.getBoundingClientRect().top; // px recorridos dentro de la sección
+    const rect = seccion.getBoundingClientRect();
+    const desplazado = -rect.top; // px recorridos dentro de la sección
+    this.enDia.set(rect.top <= 1 && rect.bottom > vh * 1.05);
     const pantallas = Math.max(0, desplazado / vh);
 
     // 1) Apertura: el titular se va y la caja pasa del centro a la derecha.
@@ -197,6 +205,15 @@ export class Dia {
     const marco = this.marco().nativeElement;
     const l = this.lente();
     if (l.w !== marco.offsetWidth || l.h !== marco.offsetHeight) this.lente.set({ w: marco.offsetWidth, h: marco.offsetHeight });
+  }
+
+  /** Salta al final de la última escena del día (sin recorrer las demás). */
+  protected saltarDia() {
+    const seccion = this.seccion().nativeElement;
+    const antes = this.altos.slice(0, -1).reduce((a, b) => a + b, 0);
+    const pantallas = ALTO_INTRO + antes + this.altos.at(-1)! * 0.96;
+    const top = scrollY + seccion.getBoundingClientRect().top + pantallas * innerHeight;
+    scrollTo({ top, behavior: 'instant' });
   }
 
   /** Lleva la caja de su posición de portada (centrada, grande) a su lugar en la columna derecha. */

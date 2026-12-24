@@ -7,7 +7,7 @@
  * Para otra empresa: copiar esta carpeta y reemplazar este archivo (ver docs/Tema-y-marca.md).
  */
 import type {
-  ComandaPapel, Cliente, ConteoTraspaso, Fotograma, Gestion, Mesa, Modal, PlanoSalon, Producto, Telefono, Traspaso, VistaFinanzas,
+  ComandaPapel, Cliente, ConteoTraspaso, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, Telefono, Traspaso, VistaFinanzas,
 } from '../tipos';
 
 /* ------------------------------------------------- Catálogos de ejemplo */
@@ -463,6 +463,52 @@ const telefonosGestion: Telefono[] = [
       { nombre: 'Polera del parque · Talla M', despachado: 12, contado: 10 } ] } },
 ];
 
+/* App de tamboPOS en la máquina Getnet (App to App). */
+const combo = { nombre: 'Combo hamburguesa', detalle: 'Bebida 500 ml', cantidad: 1, precio: 8900 };
+const papas = { nombre: 'Papas fritas', cantidad: 1, precio: 3500 };
+const helados = { nombre: 'Helado de mora', cantidad: 2, precio: 2500 };
+const pedidoGetnet = [combo, papas, helados];
+const getnetMeson = { local: 'AABB · Fast Food', equipo: 'Getnet 2', operador: 'Valentina Díaz', conexion: 'en-linea' as const };
+const getnetSalon = { local: 'Restaurante', equipo: 'Getnet 1', operador: 'Diego Muñoz', conexion: 'en-linea' as const };
+
+const maquinaCatalogo = (lineas: typeof pedidoGetnet, hora: string): Maquina => ({
+  ...getnetMeson, hora, vista: { tipo: 'catalogo', cuenta: 'Pedido 48', grupos: gruposMeson, productos: meson, lineas } });
+const maquinaCuenta: Maquina = { ...getnetMeson, hora: '13:21', vista: { tipo: 'cuenta', cuenta: 'Pedido 48', detalle: 'Para servir', lineas: pedidoGetnet } };
+const maquinaCobrando: Maquina = { ...getnetMeson, hora: '13:22', vista: { tipo: 'cobrando', cuenta: 'Pedido 48', total: 17400 } };
+const maquinaAprobada = (impresion: 'imprimiendo' | 'impresa'): Maquina => ({
+  ...getnetMeson, hora: '13:22', vista: { tipo: 'aprobado', cuenta: 'Pedido 48', total: 17400, tarjeta: '9605', aprobacion: '145288',
+    boleta: 'Boleta 000319', pedido: '48', impresion, lineas: pedidoGetnet } });
+
+/** Lo que pasa en tamboPOS mientras se vende en la máquina; `hechos` pasos ya terminaron. */
+const flujoGetnet = (hechos: number): MaquinaGetnet['flujo'] =>
+  [
+    { texto: 'Cuenta abierta en esta máquina', detalle: 'Queda en AABB · Fast Food, a nombre de quien vende.' },
+    { texto: 'Intento de cobro registrado', detalle: 'Antes de pedir el pago. Así nunca se cobra dos veces.' },
+    { texto: 'Pago aprobado', detalle: 'Una sola venta, aunque la respuesta llegue dos veces.' },
+    { texto: 'Boleta impresa aquí mismo', detalle: 'Sale por la impresora de la máquina que cobró.' },
+    { texto: 'Comandas a cocina y armado', detalle: 'Con el número de pedido para llamar al cliente.' },
+  ].map((p, i) => ({ ...p, estado: i < hechos ? 'hecho' : i === hechos ? 'actual' : 'pendiente' }));
+const getnetDia = (maquina: Maquina, hechos: number): MaquinaGetnet => ({ tipo: 'getnet', maquinas: [maquina], flujo: flujoGetnet(hechos) });
+
+const mesaSiete = [...rondaUno, ...rondaDos].map(({ estado: _, ...l }) => l);
+const getnetMesonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
+  maquinaCatalogo([combo, papas], '13:20'), maquinaCobrando, maquinaAprobada('impresa') ] };
+const getnetSalonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
+  { ...getnetSalon, hora: '14:05', vista: { tipo: 'mesas', zona: 'Salón', mesas: [
+    { nombre: 'Mesa 1', estado: 'libre', detalle: '4 puestos' },
+    { nombre: 'Mesa 2', estado: 'ocupada', detalle: '3 personas · Ronda 1', total: 22700 },
+    { nombre: 'Mesa 3', estado: 'por-cobrar', detalle: 'Pidió la cuenta', total: 31600 },
+    { nombre: 'Mesa 5', estado: 'libre', detalle: '2 puestos' },
+    { nombre: 'Mesa 7', estado: 'ocupada', detalle: '2 personas · Ronda 2', total: 49400 },
+    { nombre: 'Mesa 8', estado: 'libre', detalle: '6 puestos' },
+    { nombre: 'Mesa 9', estado: 'ocupada', detalle: '3 personas · Ronda 1', total: 39700 },
+    { nombre: 'Mesa 10', estado: 'por-cobrar', detalle: 'Pidió la cuenta', total: 27600 },
+    { nombre: 'Mesa 12', estado: 'libre', detalle: '4 puestos' } ] } },
+  { ...getnetSalon, hora: '14:06', vista: { tipo: 'cuenta', cuenta: 'Mesa 7', detalle: 'Diego · 2 personas', lineas: mesaSiete } },
+  { ...getnetSalon, hora: '14:07', vista: { tipo: 'aprobado', cuenta: 'Mesa 7', total: 49400, tarjeta: '2231', aprobacion: '208417',
+    boleta: 'Boleta 000320', impresion: 'impresa', lineas: mesaSiete } },
+] };
+
 /* ------------------------------------------------------------- Cliente */
 
 export const cliente: Cliente = {
@@ -612,6 +658,18 @@ export const cliente: Cliente = {
         ],
       },
       {
+        hora: '13:20', horaFin: '13:23', lugar: 'AABB · Fast Food',
+        titulo: 'En la fila, la máquina Getnet también es una caja.',
+        texto: 'La app de tamboPOS en la máquina toma el pedido y cobra sin volver a digitar el monto. La boleta sale por la misma máquina.',
+        pasos: [
+          getnetDia(maquinaCatalogo([combo, papas], '13:20'), 0),
+          getnetDia(maquinaCuenta, 1),
+          getnetDia(maquinaCobrando, 2),
+          getnetDia(maquinaAprobada('imprimiendo'), 3),
+          getnetDia(maquinaAprobada('impresa'), 5),
+        ],
+      },
+      {
         hora: '13:40', horaFin: '13:52', lugar: 'Restaurante',
         titulo: 'El garzón abre la mesa y envía las rondas a cocina.',
         texto: 'Abre la mesa desde el plano, envía la primera ronda y después la segunda. Solo viaja lo nuevo y las rondas enviadas siguen en la cuenta.',
@@ -748,9 +806,13 @@ export const cliente: Cliente = {
             { nombre: 'Pedido', pantalla: { ...cajaMeson, lineas: [ { nombre: 'Combo hamburguesa', detalle: 'Sin pepinillos · Bebida 500 ml', cantidad: 1, precio: 8900 }, { nombre: 'Papas fritas', detalle: 'Agrandadas', cantidad: 1, precio: 3500 }, { nombre: 'Helado de mora', cantidad: 2, precio: 2500 } ] } },
             { nombre: 'Venta por peso', pantalla: { ...cajaMeson, ticket: 'Pedido 52', lineas: [ { nombre: 'Bebida 500 ml', cantidad: 1, precio: 2200 } ],
               modal: { tipo: 'peso', producto: 'Maní confitado a granel', precioKg: 9800, kilos: 0.35, estable: true } } },
+            { nombre: 'Máquina Getnet', pantalla: getnetMesonRubro },
           ] },
         { nombre: 'Restaurante', titulo: 'Salón y terraza', puntos: ['Plano del salón y la terraza.', 'Tiempo desde que se sirvió cada mesa.', 'Precuenta y propina aparte.'],
-          pantalla: planoRubro },
+          vistas: [
+            { nombre: 'Salón', pantalla: planoRubro },
+            { nombre: 'Máquina Getnet', pantalla: getnetSalonRubro },
+          ] },
         { nombre: 'Cocina', titulo: 'Cocina', puntos: ['En pantalla o con comandas impresas.', 'Cada estación recibe solo lo suyo.', 'Respaldo en papel si se corta la red.'],
           vistas: [
             { nombre: 'Comandas impresas', pantalla: { tipo: 'comandas', estacion: 'Parrilla', comandas: comandasParrilla, imprimiendo: comandaMesa9 } },

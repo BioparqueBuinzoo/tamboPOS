@@ -57,11 +57,14 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 | 6 · Reconexión | El contador disminuye con cada envío confirmado. | [Recuperación de la conexión](UX-UI.md#reconexion) |
 | 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. | [Devoluciones](UX-UI.md#devoluciones) |
 | 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
-| 9 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
-| 10 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
-| 11 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
-| 12 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
-| 13 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
+| 9 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema. | [Getnet y cocina](Getnet-y-cocina.md) |
+| 10 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
+| 11 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
+| 12 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
+| 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
+| 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
+
+Un botón flotante, «Salta el día completo», acompaña todo el recorrido y lleva de un salto a la última escena. Se oculta al llegar a ella.
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 
