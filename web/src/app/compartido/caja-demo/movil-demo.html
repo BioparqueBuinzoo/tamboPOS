@@ -1,0 +1,131 @@
+<div class="telefonos">
+  @for (t of datos().telefonos; track $index) {
+    <div class="marco">
+      <div class="telefono">
+        <header class="m-cabeza">
+          <span class="menu"><i></i><i></i><i></i></span>
+          <div class="m-titulo">
+            <strong>{{ t.titulo }}</strong>
+            <small><b class="punto" [class.sin]="t.conexion === 'sin-conexion'"></b>{{ t.lugar }}{{ t.conexion === 'sin-conexion' ? ' · Sin internet' : '' }}</small>
+          </div>
+          @if (t.pendientes) { <span class="sync">{{ t.pendientes }}</span> }
+          @if (t.vista.tipo === 'autorizacion') { <span class="campana">1</span> }
+          <b class="avatar">{{ iniciales(t.operador) }}</b>
+        </header>
+
+        @let v = t.vista;
+        @switch (v.tipo) {
+          @case ('carro') {
+            <main class="m-cuerpo">
+              <div class="lector"><span>Escanea o busca</span><b>+</b><b class="cliente">☺</b></div>
+              <div class="chips"><span class="activo">Todos</span><span>Peluches</span><span>Vestuario</span><span>Accesorios</span></div>
+              <section class="tarjeta">
+                <p class="t-cab"><strong>Cuenta</strong><small>{{ v.lineas.length }} líneas</small></p>
+                @for (l of v.lineas; track l.nombre) {
+                  <div class="linea">
+                    <b class="ini">{{ l.nombre[0] }}</b>
+                    <span><strong>{{ l.nombre }}</strong><small>{{ l.precio | dinero }} c/u</small></span>
+                    <span class="cant">− {{ l.cantidad }} +</span>
+                    <span class="papelera">×</span>
+                  </div>
+                }
+                <p class="fila"><span>Subtotal</span><span>{{ total(v.lineas) | dinero }}</span></p>
+              </section>
+            </main>
+            <footer class="m-barra"><span><small>Total</small><b>{{ total(v.lineas) | dinero }}</b></span><span class="accion">Cobrar</span></footer>
+          }
+          @case ('pago') {
+            <main class="m-cuerpo atenuado"></main>
+            <section class="hoja">
+              <span class="asa"></span>
+              <p class="h-titulo"><strong>Pago</strong><b>{{ v.total | dinero }}</b></p>
+              <div class="medios"><span class="activo">Efectivo</span><span>Débito</span><span>Crédito</span></div>
+              <label class="campo"><small>Efectivo recibido</small><b>{{ v.recibido | dinero }}</b></label>
+              <div class="rapidos"><span>Exacto</span><span>$20.000</span><span class="activo">$30.000</span><span>$50.000</span></div>
+              <p class="vuelto"><span>Vuelto a entregar</span><b>{{ v.recibido - v.total | dinero }}</b></p>
+              <p class="fila"><span>Boleta impresa</span><span class="si">Sí</span></p>
+              <span class="accion verde">Confirmar venta · {{ v.total | dinero }}</span>
+            </section>
+          }
+          @case ('estado') {
+            <main class="m-cuerpo atenuado"></main>
+            <section class="hoja">
+              <span class="asa"></span>
+              <p class="h-titulo"><strong>Estado de esta caja</strong></p>
+              <p class="franja">⚠ Sin internet · las ventas se guardan en este equipo</p>
+              <p class="fila"><span>Último envío confirmado</span><b>{{ v.ultimoEnvio }}</b></p>
+              @for (x of v.ventas; track x.boleta) {
+                <div class="envio" [attr.data-estado]="x.estado">
+                  <span><strong>{{ x.boleta }}</strong><small>{{ x.hora }} · {{ x.monto | dinero }}</small></span>
+                  <em>{{ x.estado === 'Confirmada' ? '✓ ' : '◷ ' }}{{ x.estado }}</em>
+                </div>
+              }
+              <small class="centro">Cada envío se confirma una vez. El contador baja solo con la confirmación.</small>
+            </section>
+          }
+          @case ('autorizacion') {
+            <main class="m-cuerpo">
+              <section class="tarjeta pedido">
+                <p class="etiqueta">ESPERANDO TU AUTORIZACIÓN</p>
+                <small>Responde quien llegue primero</small>
+                <strong class="grande">{{ v.descuento }}</strong>
+                <p class="fila"><span>Sobre</span><b>{{ v.sobre | dinero }}</b></p>
+                <p class="fila"><span>Lo pide</span><b>{{ v.pide }}</b></p>
+                <div class="responder">
+                  <span class="reloj">◷ {{ v.quedan }}</span>
+                  <span class="boton">Rechazar</span>
+                  <span class="boton acento">Autorizar</span>
+                </div>
+              </section>
+              <section class="tarjeta">
+                <small>Venta de hoy</small>
+                <b class="cifra-grande">{{ v.ventaHoy }}</b>
+                <small>El descuento lo confirma el motor de beneficios.</small>
+              </section>
+            </main>
+          }
+          @case ('tablero') {
+            <main class="m-cuerpo">
+              <section class="tarjeta">
+                <small>Venta de hoy · todos los locales</small>
+                <b class="cifra-grande">{{ v.ventaHoy }}</b>
+                <p class="sube">{{ v.cambio }}</p>
+              </section>
+              <section class="tarjeta">
+                <p class="t-cab"><strong>Ventas por local</strong></p>
+                @for (l of v.locales; track l.nombre; let i = $index) {
+                  <p class="fila"><span>{{ l.nombre }}</span><b>{{ l.texto }}</b></p>
+                  <span class="barra"><i [style.width.%]="ancho(v.locales, l.valor)" [attr.data-local]="i"></i></span>
+                }
+              </section>
+              <section class="tarjeta">
+                <p class="t-cab"><strong>Por reponer</strong></p>
+                @for (r of v.reponer; track r.nombre) {
+                  <p class="fila"><span>{{ r.nombre }} · hay {{ r.hay }}</span><b>reponer {{ r.reponer }}</b></p>
+                }
+              </section>
+            </main>
+          }
+          @case ('conteo') {
+            <main class="m-cuerpo">
+              <p class="t-cab"><strong>¿Qué llegó de {{ v.origen }}?</strong></p>
+              @for (l of v.lineas; track l.nombre) {
+                <section class="tarjeta conteo">
+                  <strong>{{ l.nombre }}</strong>
+                  <small>Salieron {{ l.despachado }} piezas</small>
+                  <div class="contado">
+                    <span class="campo-c">{{ l.contado }}</span>
+                    @if (l.contado === l.despachado) { <em class="ok">✓ cuadra</em> }
+                    @else { <em class="falta">▲ faltan {{ l.despachado - l.contado }}</em> }
+                  </div>
+                </section>
+              }
+              <p class="incidencia">Se abre una incidencia por la diferencia. Lo contado entra al inventario.</p>
+            </main>
+            <footer class="m-barra"><span><small>Traspaso</small><b class="chico">{{ v.lineas.length }} productos</b></span><span class="accion">Declarar recepción</span></footer>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

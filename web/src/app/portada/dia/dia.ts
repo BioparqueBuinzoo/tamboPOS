@@ -41,16 +41,22 @@ const ZONAS: Record<string, Zona> = {
   voucher: { x: 180, y: 70, w: 680, h: 520 },
   apertura: { x: 300, y: 60, w: 440, h: 540 },
   derecha: { x: 600, y: 56, w: 440, h: 580 },
+  devolucion: { x: 150, y: 40, w: 740, h: 580 },
+  efectivo: { x: 290, y: 30, w: 460, h: 600 },
+  bodega: { x: 190, y: 20, w: 660, h: 620 },
 };
 
 /** Elige a qué parte de la pantalla mirar según lo que pasa en el paso. */
 function zona(p: Pantalla): Zona {
+  // Bodega con un diálogo encima: se acerca al diálogo.
+  if ('tipo' in p && p.tipo === 'gestion' && p.dialogo) return ZONAS['bodega']!;
   // Login, plano del salón y demás pantallas completas: se ven enteras.
   if (!('modo' in p)) return ZONAS['todo']!;
   const f = p;
   const m = f.modal;
   if (m) {
-    if (m.tipo === 'entrada') return ZONAS['dialogoAncho']!;
+    if (m.tipo === 'devolucion') return ZONAS['devolucion']!;
+    if (m.tipo === 'efectivo' || m.tipo === 'cierre') return ZONAS['efectivo']!;
     if (m.tipo === 'sincronizar' || m.tipo === 'kds') return ZONAS['derecha']!;
     if (m.tipo === 'cobro' && m.voucher) return ZONAS['voucher']!;
     if (m.tipo === 'apertura') return ZONAS['apertura']!;

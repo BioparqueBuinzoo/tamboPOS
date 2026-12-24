@@ -81,6 +81,7 @@
                 <p class="mini-titulo">Revisión de Finanzas</p>
                 <p class="mini-fila"><span>Fondo inicial</span><b class="cifra">{{ c.dinero.ejemplo.fondo | dinero }}</b></p>
                 <p class="mini-fila"><span>Ventas en efectivo</span><b class="cifra">{{ c.dinero.ejemplo.ventasEfectivo | dinero }}</b></p>
+                <p class="mini-fila"><span>Retiro a caja fuerte</span><b class="cifra">−{{ c.dinero.ejemplo.retiros | dinero }}</b></p>
                 <p class="mini-fila fuerte"><span>Efectivo esperado</span><b class="cifra">{{ esperado | dinero }}</b></p>
                 <p class="mini-fila"><span>Declarado</span><b class="cifra">{{ c.dinero.ejemplo.declarado | dinero }}</b></p>
                 <p class="mini-fila alerta"><span>{{ c.dinero.ejemplo.declarado < esperado ? 'Faltante' : 'Sobrante' }}</span>

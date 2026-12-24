@@ -16,7 +16,9 @@ import type { Fotograma, Modal, Pantalla } from '../../../tema/tipos';
 import { DineroPipe, iniciales } from '../formato';
 import { Marca } from '../marca';
 import { ComandasPapel } from './comandas-papel';
+import { GestionVista } from './gestion-vista';
 import { IngresoCaja } from './ingreso-caja';
+import { MovilDemo } from './movil-demo';
 import { PlanoSalonComponent } from './plano-salon';
 
 export const ANCHO_LIENZO = 1040;
@@ -29,9 +31,9 @@ export const ALTO_LIENZO = 660;
  */
 @Component({
   selector: 'app-caja-demo',
-  imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja],
+  imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja, GestionVista, MovilDemo],
   templateUrl: './caja-demo.html',
-  styleUrls: ['./caja-demo.css', './encabezado.css'],
+  styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css'],
   host: { 'aria-hidden': 'true', '[style.--alto-lienzo.px]': 'alto' },
 })
 export class CajaDemo {
@@ -76,13 +78,33 @@ export class CajaDemo {
   private readonly campoVoucher = viewChild<ElementRef<HTMLElement>>('campoVoucher');
   protected readonly flecha = signal<{ w: number; h: number; d: string; punta: string } | null>(null);
 
-  protected readonly entradaResumen = computed(() => {
+  /** Devolución: monto a favor del cliente según lo que vuelve. */
+  protected readonly devuelto = computed(() => {
     const m = this.modal();
-    if (m?.tipo !== 'entrada') return null;
-    const unidades = m.lineas.reduce((s, l) => s + l.recibido, 0);
-    const diferencias = m.lineas.filter((l) => l.recibido && l.recibido !== l.esperado);
-    return { unidades, diferencias };
+    return m?.tipo === 'devolucion' ? m.vuelve.reduce((s, l) => s + l.cantidad * l.precio, 0) : 0;
   });
+
+  /** Kilos con tres decimales: 0,350. */
+  protected kilos(n: number) {
+    return n.toLocaleString(cliente.moneda.locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  }
+
+  protected piezas(lineas: { cantidad: number }[]) {
+    return lineas.reduce((s, l) => s + l.cantidad, 0);
+  }
+
+  /** Conteo de un traspaso: lo que llegó completo y lo que falta o sobra. */
+  protected conteo(lineas: { nombre: string; despachado: number; contado?: number }[]) {
+    const contadas = lineas.filter((l) => l.contado != null);
+    return {
+      completos: contadas.filter((l) => l.contado === l.despachado).length,
+      diferencias: contadas.filter((l) => l.contado !== l.despachado).map((l) => ({ nombre: l.nombre, n: l.contado! - l.despachado })),
+    };
+  }
+
+  protected abs(n: number) {
+    return Math.abs(n);
+  }
 
   /** Píldoras que cambian solas (conexión y folios): avanzan un estado cada pocos segundos. */
   private readonly tic = signal(0);

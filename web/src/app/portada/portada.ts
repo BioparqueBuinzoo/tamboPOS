@@ -39,7 +39,7 @@ export class Portada {
   /* Dinero: pasos que avanzan solos (con pausa) */
   protected readonly pasoDinero = signal(0);
   protected readonly dineroPausado = signal(false);
-  protected readonly esperado = this.c.dinero.ejemplo.fondo + this.c.dinero.ejemplo.ventasEfectivo;
+  protected readonly esperado = this.c.dinero.ejemplo.fondo + this.c.dinero.ejemplo.ventasEfectivo - this.c.dinero.ejemplo.retiros;
 
   /* Rubros */
   protected readonly rubro = signal(0);

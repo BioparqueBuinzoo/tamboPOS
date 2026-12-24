@@ -173,9 +173,9 @@ h2.grande { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
   display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
   gap: 1.5rem; align-items: center; margin-bottom: 1.5rem;
 }
-.vistas { display: flex; width: fit-content; margin: 0 auto 1rem; padding: 4px; gap: 4px; border-radius: 99px; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--borde-oscuro); }
+.vistas { display: flex; flex-wrap: wrap; justify-content: center; width: fit-content; max-width: 100%; margin: 0 auto 1rem; padding: 4px; gap: 4px; border-radius: 1.4rem; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--borde-oscuro); }
 .vista {
-  min-height: 2.25rem; padding: 0 1rem; border: 0; border-radius: 99px; cursor: pointer;
+  min-height: 2.25rem; padding: 0 1rem; border: 0; border-radius: 99px; cursor: pointer; white-space: nowrap;
   font: inherit; font-weight: 600; font-size: 0.88rem;
   background: transparent; color: var(--texto-suave-sobre-oscuro);
   transition: background-color 160ms ease, color 160ms ease;

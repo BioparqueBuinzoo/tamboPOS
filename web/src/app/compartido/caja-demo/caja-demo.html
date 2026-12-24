@@ -263,33 +263,116 @@
               <span class="d-boton" [class.deshabilitada]="m.estado !== 'lista'">Abrir caja</span>
             </div>
           }
-          @case ('entrada') {
-            <div class="dialogo ancho">
-              <header class="d-cabeza"><strong>Entrada de compra</strong><span class="cerrar">×</span></header>
-              <div class="e-campos">
-                <label class="campo-form"><span>Documento</span><b>{{ m.documento }}</b></label>
-                <label class="campo-form"><span>Viene de</span><b>{{ m.origen }}</b></label>
-                <label class="campo-form"><span>Entra a</span><b>{{ m.destino }}</b></label>
-              </div>
-              <table class="tabla">
-                <thead><tr><th>Artículo</th><th>Esperado</th><th>Recibido</th></tr></thead>
-                <tbody>
-                  @for (l of m.lineas; track l.nombre) {
-                    <tr [class.diferencia]="l.recibido && l.recibido !== l.esperado" [class.pendiente]="!l.recibido">
-                      <td>{{ l.nombre }}</td><td class="cifra">{{ l.esperado }}</td>
-                      <td class="cifra">{{ l.recibido || '—' }}@if (l.recibido && l.recibido !== l.esperado) { <em>{{ l.recibido - l.esperado }}</em> }</td>
-                    </tr>
+          @case ('devolucion') {
+            @if (m.nota; as n) {
+              <div class="dialogo centro nota-credito">
+                <span class="check grande">✓</span>
+                <strong class="r-titulo">Devolución registrada</strong>
+                <div class="voucher">
+                  <p class="v-centro"><b>{{ n.folio }}</b></p>
+                  <p class="v-fila"><span>De la</span><span>{{ m.boleta }}</span></p>
+                  <p class="v-fila"><span>Fecha</span><span>{{ n.fecha }}</span></p>
+                  <p class="v-fila"><span>Atendió</span><span>{{ n.atendio }}</span></p>
+                  <p class="v-fila"><span>Autorizó</span><span>{{ n.autorizo }}</span></p>
+                  <hr />
+                  @for (l of m.vuelve; track l.nombre) {
+                    <p class="v-fila"><span>{{ l.cantidad }} {{ l.nombre }}</span><span>{{ l.cantidad * l.precio | dinero }}</span></p>
                   }
-                </tbody>
-              </table>
-              <footer class="e-pie">
-                @if (m.estado === 'registrada') {
-                  <p class="ok-texto" animate.enter="entra-arriba">✓ Entrada registrada: {{ entradaResumen()?.unidades }} unidades. Diferencia informada a Compras.</p>
-                } @else {
-                  <p class="tenue">{{ m.lineas.length }} artículos · lectura con escáner</p>
+                  <p class="v-fila v-monto"><span>Total</span><span>{{ devuelto() | dinero }}</span></p>
+                  <p class="v-fila"><span>Reembolso</span><span>{{ m.reembolso }}</span></p>
+                  <hr />
+                  <p class="v-centro">Vuelve a bodega {{ n.bodega }}</p>
+                </div>
+                <span class="d-boton">Imprimir y terminar</span>
+              </div>
+            } @else {
+              <div class="dialogo devolucion">
+                <header class="dv-cabeza">
+                  <div><small class="rotulo-d">Cambio o devolución</small><strong class="cifra">{{ m.boleta }}</strong><small>{{ m.detalle }}</small></div>
+                  <span class="cerrar">×</span>
+                </header>
+                <div class="dv-columnas">
+                  <div class="dv-col">
+                    <p class="subtitulo">Vuelve</p>
+                    @for (l of m.vuelve; track l.nombre) {
+                      <div class="dv-fila" [class.elegida]="l.cantidad > 0">
+                        <b class="mini-foto">{{ l.nombre[0] }}</b>
+                        <span><strong>{{ l.nombre }}</strong><small>{{ l.precio | dinero }} c/u</small></span>
+                        <span class="tope cifra">{{ l.cantidad }} / {{ l.maximo }}</span>
+                      </div>
+                    }
+                    <p class="nota">Motivo: {{ m.motivo }}</p>
+                  </div>
+                  <div class="dv-col lleva">
+                    <p class="subtitulo">Se lleva</p>
+                    <span class="dv-buscar"><i class="ico ico-escaner"></i>Escanea o busca un producto</span>
+                    <p class="dv-vacio">Lo que se lleva aparece aquí</p>
+                  </div>
+                </div>
+                <footer class="dv-pie">
+                  <div class="dv-favor"><small>A favor del cliente</small><b class="cifra">{{ devuelto() | dinero }}</b></div>
+                  <div class="medios dos">
+                    @for (r of ['Efectivo', 'Reverso en tarjeta']; track r) {
+                      <span class="medio" [class.activo]="m.reembolso === r" [class.inhabilitado]="m.reembolso !== r">{{ r }}</span>
+                    }
+                  </div>
+                  <span class="d-boton">Pedir autorización · devolver {{ devuelto() | dinero }}</span>
+                </footer>
+                @if (m.estado === 'autorizando') {
+                  <div class="velo-interno" animate.enter="entra-velo">
+                    <div class="dialogo autorizacion">
+                      <span class="etiqueta aviso">⚠ Requiere autorización de Supervisor</span>
+                      <strong>Devolver {{ devuelto() | dinero }} de la {{ m.boleta }}</strong>
+                      <label class="campo-form"><span>Motivo</span><b>{{ m.motivo }}</b></label>
+                      <label class="campo-form"><span>Usuario del Supervisor</span><b>{{ m.supervisor }}</b></label>
+                      <label class="campo-form"><span>Contraseña</span><b>••••••••</b></label>
+                      <span class="d-boton oscuro">Autorizar</span>
+                    </div>
+                  </div>
                 }
-                <span class="d-boton compacto" [class.deshabilitada]="m.estado === 'registrada'">Registrar entrada</span>
-              </footer>
+              </div>
+            }
+          }
+          @case ('efectivo') {
+            <div class="dialogo efectivo">
+              <header class="d-cabeza"><strong>Movimientos de efectivo</strong><span class="cerrar">×</span></header>
+              <p class="nota">Saca o mete efectivo del cajón. Queda registrado a tu nombre.</p>
+              <div class="medios dos">
+                @for (x of ['Retiro', 'Ingreso']; track x) { <span class="medio" [class.activo]="m.sentido === x">{{ x }}</span> }
+              </div>
+              <label class="campo-form"><span>Importe</span><b class="cifra">{{ m.monto ?? 0 | dinero }}</b></label>
+              <div class="fichas">
+                @for (x of m.motivos; track x) { <span [class.activo]="x === m.motivo">{{ x }}</span> }
+              </div>
+              <p class="ruta"><span>{{ m.ruta }}</span><small>Responsable: {{ m.responsable }}</small></p>
+              @if (m.registrado) {
+                <p class="ok-texto" animate.enter="entra-arriba">✓ {{ m.sentido }} registrado</p>
+              } @else {
+                <span class="d-boton oscuro" [class.deshabilitada]="!m.monto || !m.motivo">Registrar</span>
+              }
+              <p class="subtitulo">Este turno</p>
+              @for (r of m.registro; track r.hora + r.motivo) {
+                <p class="reg-fila" animate.enter="entra-linea">
+                  <span class="cifra">{{ r.hora }}</span><span>{{ r.motivo }} · {{ m.responsable }}</span>
+                  <b class="cifra" [class.resta]="r.monto < 0">{{ r.monto < 0 ? '−' : '+' }}{{ abs(r.monto) | dinero }}</b>
+                </p>
+              } @empty {
+                <p class="nota">Aún no hay movimientos en este turno.</p>
+              }
+              <span class="d-boton secundario compacto">Listo</span>
+            </div>
+          }
+          @case ('peso') {
+            <div class="dialogo peso">
+              <header class="d-cabeza"><div><strong>{{ m.producto }}</strong><small>{{ m.precioKg | dinero }} por kg</small></div><span class="cerrar">×</span></header>
+              <label class="campo-form"><span>Peso, en kilos</span><b class="cifra">{{ kilos(m.kilos) }}</b></label>
+              <div class="balanza" [class.inestable]="!m.estable">
+                <span><small>Balanza</small><b class="cifra">{{ kilos(m.kilos) }} kg</b></span>
+                <span class="estado-balanza">● {{ m.estable ? 'Estable' : 'Moviéndose' }}</span>
+                <span class="d-boton secundario compacto">Tomar</span>
+              </div>
+              <p class="d-total cifra peso-total">{{ m.precioKg * m.kilos | dinero }}</p>
+              <div class="botones-dos"><span class="d-boton secundario">Cancelar</span><span class="d-boton" [class.deshabilitada]="!m.kilos">Agregar</span></div>
             </div>
           }
           @case ('sincronizar') {
@@ -330,7 +413,10 @@
                   <p class="fila-total"><span>{{ e.medio }}</span><span class="cifra">{{ e.monto | dinero }}</span></p>
                 }
                 @if (m.enviado) {
-                  <p class="ok-texto" animate.enter="entra-arriba">✓ Declaración enviada. El turno quedó cerrado.</p>
+                  <p class="ok-texto" animate.enter="entra-arriba">✓ Turno cerrado. Tu declaración quedó registrada.</p>
+                } @else if (m.confirmar) {
+                  <p class="confirmar" animate.enter="entra-arriba">¿Confirmas {{ m.contado ?? 0 | dinero }} como efectivo contado? No podrás cambiarlo.</p>
+                  <div class="botones-dos"><span class="d-boton secundario">Volver a contar</span><span class="d-boton">Confirmar y cerrar</span></div>
                 } @else {
                   <span class="d-boton">Enviar declaración</span>
                 }
@@ -392,37 +478,138 @@
         </header>
         <app-comandas-papel [datos]="e" />
       </div>
-    } @else {
+    } @else if (e.tipo === 'movil') {
+      <app-movil-demo class="movil" [datos]="e" />
+    } @else if (e.tipo === 'gestion') {
       <div class="admin">
         <aside class="lateral">
-          <div class="lat-marca"><app-marca [chica]="true" /><small>Administración</small></div>
-          <p class="lat-grupo">Catálogo</p>
-          <span class="lat-item activo"><i class="ico ico-caja2"></i>Productos y precios</span>
-          <span class="lat-item"><i class="ico ico-lista"></i>Menús</span>
-          <p class="lat-grupo">Locales</p>
-          <span class="lat-item"><i class="ico ico-caja"></i>Cajas e impresoras</span>
-          <span class="lat-item"><i class="ico ico-billete"></i>Usuarios y accesos</span>
-          <span class="lat-item"><i class="ico ico-alerta"></i>Alertas de folios y documentos pendientes</span>
-          <p class="lat-grupo">Operación</p>
-          <span class="lat-item"><i class="ico ico-grafico"></i>Ventas</span>
-          <span class="lat-item"><i class="ico ico-camion"></i>Transferencias</span>
+          <div class="lat-marca"><app-marca [chica]="true" /><small>{{ e.area }}</small></div>
+          @for (g of e.menu; track g.grupo) {
+            <p class="lat-grupo">{{ g.grupo }}</p>
+            @for (i of g.items; track i.texto) {
+              <span class="lat-item" [class.activo]="i.texto === e.activo"><i class="ico" [class]="'ico-' + i.ico"></i>{{ i.texto }}</span>
+            }
+          }
         </aside>
         <section class="principal">
-          <header class="cabeza"><div><strong>Productos y precios</strong><small>Todos los locales</small></div>
-            <div class="cabeza-der"><span class="pildora tenue">Exportar</span><span class="pildora acento">Nuevo producto</span></div></header>
-          <div class="admin-cuerpo">
-            
-            <table class="tabla">
-              <thead><tr><th>Producto</th><th>Local</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
-              <tbody>
-                @for (r of e.filas; track r.producto + r.local) {
-                  <tr><td>{{ r.producto }}</td><td>{{ r.local }}</td><td class="cifra">{{ r.precio | dinero }}</td><td class="cifra">{{ r.stock }}</td>
-                    <td><span class="etiqueta" [class.ok]="r.estado === 'Activo'" [class.aviso]="r.estado === 'Stock bajo'">{{ r.estado }}</span></td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <header class="cabeza">
+            <div><strong>{{ e.titulo }}</strong><small>{{ e.subtitulo }}</small></div>
+            <div class="cabeza-der">
+              <span class="pildora" data-estado="en-linea"><b class="punto"></b>En línea</span>
+              @for (a of e.acciones ?? []; track a; let ultima = $last) {
+                <span class="pildora" [class.tenue]="!ultima" [class.acento]="ultima">{{ a }}</span>
+              }
+              <span class="operador"><b>{{ iniciales(e.operador.nombre) }}</b><span>{{ e.operador.nombre }}<small>{{ e.operador.rol }}</small></span></span>
+            </div>
+          </header>
+          <app-gestion-vista class="gestion-cuerpo" [vista]="e.vista" />
         </section>
+
+        @if (e.dialogo; as d) {
+          <div class="velo" animate.enter="entra-velo" animate.leave="sale-velo">
+            @switch (d.tipo) {
+              @case ('traspaso') {
+                <div class="dialogo bodega">
+                  <header class="d-cabeza"><strong>Traspaso</strong><span class="cerrar">×</span></header>
+                  <div class="e-campos dos">
+                    <label class="campo-form"><span>Sale de</span><b>{{ d.origen }}</b></label>
+                    <label class="campo-form"><span>Va a</span><b>{{ d.destino }}</b></label>
+                  </div>
+                  <p class="info">La mercadería sale de aquí ahora y queda en tránsito. Entra al destino cuando alguien de allá la cuente.</p>
+                  <span class="buscador-b"><i class="ico ico-escaner"></i>Busca por nombre o código, o pasa el lector</span>
+                  <div class="sugeridos">
+                    <small>Lo que sueles mandar</small>
+                    @for (x of d.sugeridos; track x.nombre) { <span [class.agregado]="x.agregado">{{ x.agregado ? '✓' : '+' }} {{ x.nombre }}</span> }
+                  </div>
+                  <div class="b-lineas">
+                    @for (l of d.lineas; track l.codigo; let n = $index) {
+                      <div class="b-linea" animate.enter="entra-linea">
+                        <span class="b-n cifra">{{ n + 1 }}</span>
+                        <span class="b-nombre"><strong>{{ l.nombre }}</strong><small class="cifra">{{ l.codigo }} · hay {{ l.hay }}</small></span>
+                        <span class="b-campo cifra">{{ l.cantidad }}<small>piezas</small></span>
+                        <span class="papelera">×</span>
+                      </div>
+                    }
+                  </div>
+                  <footer class="e-pie">
+                    @if (d.estado === 'despachado') {
+                      <p class="ok-texto" animate.enter="entra-arriba">✓ Despacho enviado: {{ d.lineas.length }} productos, {{ piezas(d.lineas) }} piezas. No entran a {{ d.destino }} hasta que alguien de allá los cuente.</p>
+                    } @else {
+                      <p class="tenue">{{ d.lineas.length }} {{ d.lineas.length === 1 ? 'producto' : 'productos' }} · {{ piezas(d.lineas) }} piezas</p>
+                    }
+                    <span class="d-boton compacto" [class.deshabilitada]="d.estado === 'despachado'">{{ d.estado === 'despachado' ? 'En tránsito' : 'Despachar' }}</span>
+                  </footer>
+                </div>
+              }
+              @case ('conteo') {
+                <div class="dialogo bodega">
+                  <header class="d-cabeza"><div><strong>¿Qué llegó de {{ d.origen }}?</strong><small>{{ d.documento }}</small></div><span class="cerrar">×</span></header>
+                  <p class="nota">Cuenta o pesa cada producto y escribe lo que llegó.</p>
+                  <div class="b-lineas">
+                    @for (l of d.lineas; track l.codigo) {
+                      <div class="b-linea">
+                        <span class="b-nombre"><strong>{{ l.nombre }}</strong><small class="cifra">{{ l.codigo }} · salieron {{ l.despachado }} piezas</small></span>
+                        <span class="b-campo cifra" [class.vacio]="l.contado == null">{{ l.contado ?? '' }}<small>piezas</small></span>
+                        @if (l.contado == null) {
+                          <span class="resultado"></span>
+                        } @else if (l.contado === l.despachado) {
+                          <span class="resultado ok" animate.enter="entra-arriba">✓ cuadra</span>
+                        } @else if (l.contado < l.despachado) {
+                          <span class="resultado falta" animate.enter="entra-arriba">▲ faltan {{ l.despachado - l.contado }}</span>
+                        } @else {
+                          <span class="resultado sobra" animate.enter="entra-arriba">+ sobra {{ l.contado - l.despachado }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                  @let c = conteo(d.lineas);
+                  @if (d.estado === 'contando') {
+                    @for (x of c.diferencias; track x.nombre) {
+                      <p class="incidencia" animate.enter="entra-arriba">Esto abre una incidencia por {{ x.nombre }}. Lo que contaste entra al inventario. La diferencia queda abierta hasta que alguien explique qué pasó.</p>
+                    }
+                  }
+                  <footer class="e-pie">
+                    @if (d.estado === 'declarado') {
+                      <p class="ok-texto" animate.enter="entra-arriba">✓ Llegó completo {{ c.completos }} {{ c.completos === 1 ? 'producto' : 'productos' }}.
+                        @for (x of c.diferencias; track x.nombre) { Queda una incidencia abierta por {{ x.nombre }} ({{ x.n < 0 ? 'faltan ' + abs(x.n) : 'sobra ' + x.n }} piezas). }
+                        Seguimiento INC-0057.</p>
+                    } @else {
+                      <p class="tenue">{{ d.lineas.length }} productos · traspaso en tránsito</p>
+                    }
+                    <span class="d-boton compacto" [class.deshabilitada]="d.estado === 'declarado'">Declarar recepción</span>
+                  </footer>
+                </div>
+              }
+              @case ('merma') {
+                <div class="dialogo bodega merma">
+                  <header class="d-cabeza"><strong>Registrar merma</strong><span class="cerrar">×</span></header>
+                  <div class="e-campos dos">
+                    <label class="campo-form"><span>Bodega</span><b>{{ d.bodega }}</b></label>
+                    <label class="campo-form"><span>Motivo · uno por registro</span><b>{{ d.motivo }}</b></label>
+                  </div>
+                  <div class="fichas">
+                    @for (x of d.motivos; track x) { <span [class.activo]="x === d.motivo">{{ x }}</span> }
+                  </div>
+                  <span class="buscador-b"><i class="ico ico-escaner"></i>Busca por nombre o código, o pasa el lector</span>
+                  <div class="b-lineas">
+                    @for (l of d.lineas; track l.codigo; let n = $index) {
+                      <div class="b-linea">
+                        <span class="b-n cifra">{{ n + 1 }}</span>
+                        <span class="b-nombre"><strong>{{ l.nombre }}</strong><small class="cifra">{{ l.codigo }} · hay {{ l.hay }}</small></span>
+                        <span class="b-campo cifra">{{ l.cantidad }}<small>unidades</small></span>
+                        <span class="papelera">×</span>
+                      </div>
+                    }
+                  </div>
+                  <footer class="e-pie">
+                    <p class="tenue">{{ d.lineas.length }} productos · {{ piezas(d.lineas) }} unidades · la cantidad no puede superar lo que hay</p>
+                    <span class="d-boton compacto">Registrar merma</span>
+                  </footer>
+                </div>
+              }
+            }
+          </div>
+        }
       </div>
     }
   }

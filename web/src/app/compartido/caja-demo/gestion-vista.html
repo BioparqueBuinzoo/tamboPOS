@@ -1,0 +1,251 @@
+@let v = vista();
+@switch (v.tipo) {
+  @case ('productos') {
+    <div class="cuerpo">
+      <table class="tabla">
+        <thead><tr><th>Producto</th><th>Local</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+        <tbody>
+          @for (r of v.filas; track r.producto + r.local) {
+            <tr><td>{{ r.producto }}</td><td>{{ r.local }}</td><td class="cifra">{{ r.precio | dinero }}</td><td class="cifra">{{ r.stock }}</td>
+              <td><span class="etiqueta" [class.ok]="r.estado === 'Activo'" [class.aviso]="r.estado === 'Stock bajo'">{{ r.estado }}</span></td></tr>
+          }
+        </tbody>
+      </table>
+      <p class="nota">Para cambiar existencias, registra un movimiento.</p>
+    </div>
+  }
+
+  @case ('movimientos') {
+    <div class="cuerpo">
+      <div class="acciones-mov">
+        @for (a of ['Entrada de mercancía', 'Traslado entre bodegas', 'Ajuste por conteo', 'Merma', 'Carga inicial']; track a; let i = $index) {
+          <span class="accion-mov" [class.apagada]="i === 4"><b [style.background]="'var(--categoria-' + (i + 1) + ')'">{{ a[0] }}</b>{{ a }}</span>
+        }
+      </div>
+      <div class="dos-col">
+        <section class="panel">
+          <header class="p-cabeza"><strong>Por resolver</strong><span class="contador">{{ v.transito.length }} en tránsito</span></header>
+          @for (t of v.transito; track t.ruta) {
+            <div class="transito">
+              <strong>{{ t.ruta }}</strong><small>{{ t.detalle }}</small>
+              <div class="botones"><span class="boton acento">{{ t.accion }}</span><span class="boton">Cancelar</span></div>
+            </div>
+          }
+        </section>
+        <section class="panel">
+          <header class="p-cabeza"><strong>Reciente</strong><span class="enlace">Imprimir</span></header>
+          @for (r of v.recientes; track r.tipo + r.hora) {
+            <div class="reciente">
+              <span><strong>{{ r.tipo }}</strong><small>{{ r.ruta }} · {{ r.quien }} · {{ r.hora }}</small></span>
+              <b class="cifra" [class.suma]="r.cantidad > 0" [class.resta]="r.cantidad < 0">{{ r.cantidad > 0 ? '+' : '−' }}{{ abs(r.cantidad) }}</b>
+            </div>
+          }
+        </section>
+      </div>
+      <section class="panel fila-historia">
+        <span><strong>¿Cuadra el inventario con su historia?</strong><small>Compara cada existencia con la suma de sus movimientos. No corrige sola: una diferencia se repara con un ajuste por conteo.</small></span>
+        <span class="boton">Revisar</span>
+      </section>
+    </div>
+  }
+
+  @case ('kardex') {
+    <div class="cuerpo kardex">
+      <section class="panel saldo">
+        <p class="rotulo">{{ v.articulo }} · {{ v.bodega }}</p>
+        <p class="gigante cifra">{{ v.cantidad }}</p>
+        <p class="pregunta">¿Por qué hay {{ v.cantidad }} unidades?</p>
+        @for (m of v.movimientos; track m.motivo) {
+          <div class="mov">
+            <span><strong>{{ m.motivo }}</strong><small>{{ m.detalle }}</small></span>
+            <b class="cifra" [class.suma]="m.cantidad > 0" [class.resta]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' : '−' }}{{ abs(m.cantidad) }}</b>
+          </div>
+        }
+        <p class="cuadra">✓ La suma de sus movimientos da {{ v.cantidad }}</p>
+      </section>
+      <div class="columna">
+        <p class="aviso-ambar">⚠ 3 mínimos se quedan cortos · según lo que se vende en {{ v.bodega }} esta semana</p>
+        <section class="panel">
+          <header class="p-cabeza"><strong>Dónde se vende</strong></header>
+          <div class="reciente"><span><strong>{{ v.bodega }}</strong><small>Abre su kardex</small></span><span class="etiqueta ok">Sobre su mínimo · {{ v.cantidad }}</span></div>
+          <div class="reciente"><span><strong>Bodega central</strong><small>Abre su kardex</small></span><b class="cifra">124</b></div>
+        </section>
+        <section class="panel minimo" [class.aceptada]="v.minimo.estado === 'aceptada'">
+          <header class="p-cabeza"><strong>Mínimo en {{ v.bodega }}</strong></header>
+          <div class="min-cifras">
+            <span><small>Actual</small><b class="cifra">{{ v.minimo.actual }}</b></span>
+            <span class="flecha">→</span>
+            <span class="sugerido"><small>Sugerido</small><b class="cifra">{{ v.minimo.sugerido }}</b></span>
+          </div>
+          <p class="nota">{{ v.minimo.explicacion }}</p>
+          @if (v.minimo.estado === 'aceptada') {
+            <p class="cuadra">✓ Mínimo actualizado a {{ v.minimo.sugerido }}</p>
+          } @else {
+            <div class="editar"><span class="campo cifra">{{ v.minimo.sugerido }}</span><span class="boton acento">Guardar</span><span class="boton">Cancelar</span></div>
+          }
+          <small>Guardar solo cambia el mínimo: no crea pedidos ni traslados.</small>
+        </section>
+      </div>
+    </div>
+  }
+
+  @case ('reposicion') {
+    <div class="cuerpo">
+      <div class="pestanas-r">
+        @for (p of ['Qué reponer', 'Más vendidos', 'Inventario actual']; track p; let i = $index) { <span [class.activa]="i === 0">{{ p }}</span> }
+      </div>
+      <div class="barra-r">
+        <span class="chip activo">Bajo mínimo</span><span class="chip">Mínimo corto</span>
+        <p class="aviso-ambar">⚠ {{ v.aviso }}</p>
+      </div>
+      <table class="tabla">
+        <thead><tr><th>Código</th><th>Producto</th><th>Bodega</th><th>Mínimo</th><th>Hay</th><th>En camino</th><th>Sugerido reponer</th></tr></thead>
+        <tbody>
+          @for (f of v.filas; track f.codigo) {
+            <tr>
+              <td class="cifra tenue">{{ f.codigo }}</td><td>{{ f.producto }}</td><td>{{ f.bodega }}</td>
+              <td class="cifra">{{ f.minimo }} <span class="etiqueta" [class.aviso]="f.origen === 'Sugerido'">{{ f.origen }}</span></td>
+              <td class="cifra" [class.bajo]="f.hay < f.minimo">{{ f.hay }}</td><td class="cifra">{{ f.enCamino }}</td>
+              <td class="cifra"><b>{{ f.reponer }}</b></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="nota">La cifra sugerida nunca crea una orden: la decide Compras.</p>
+    </div>
+  }
+
+  @case ('tablero') {
+    <div class="cuerpo tablero">
+      <div class="t-barra">
+        <div class="locales">
+          @for (l of ['Todos los locales', 'Retail', 'AABB · Fast Food', 'Restaurante']; track l; let i = $index) { <span class="chip" [class.activo]="i === 0">{{ l }}</span> }
+        </div>
+        <small class="al-dia">● {{ v.actualizado }}</small>
+      </div>
+      <div class="categorias">
+        @for (c of v.categorias; track c.nombre; let i = $index) {
+          <span class="categoria" [class.activa]="c.nombre === v.categoria">
+            @if (i > 0) { <b [style.background]="'var(--categoria-' + i + ')'"></b> }
+            {{ c.nombre }} <small>{{ c.cantidad }}</small>
+          </span>
+        }
+      </div>
+      <div class="rejilla">
+        @for (t of v.tarjetas; track t.titulo) {
+          <article class="tarjeta" [class.ancha]="t.ancha">
+            <header>
+              <b class="t-icono" [style.background]="'var(--categoria-' + t.categoria + ')'">{{ t.titulo[0] }}</b>
+              <span><strong>{{ t.titulo }}</strong><small>{{ t.texto }}</small></span>
+              <em>{{ t.periodo }}</em>
+            </header>
+            <p class="t-valor cifra">{{ t.valor }}</p>
+            @if (t.cambio; as c) { <p class="t-cambio" [class.baja]="!c.sube">{{ c.sube ? '▲' : '▼' }} {{ c.texto }}</p> }
+            @if (grafico(t); as g) {
+              @switch (g.tipo) {
+                @case ('serie') {
+                  @let s = serie(g.valores);
+                  <svg class="g-serie" viewBox="0 0 240 64" preserveAspectRatio="none"><path class="area" [attr.d]="s.area" /><path class="linea" [attr.d]="s.linea" /></svg>
+                }
+                @case ('barras') {
+                  <div class="g-barras">
+                    @for (f of g.filas; track f.nombre; let i = $index) {
+                      <p><span>{{ f.nombre }}</span><b class="cifra">{{ f.texto }}</b></p>
+                      <span class="barra"><i [style.width.%]="ancho(g.filas, f.valor)" [attr.data-local]="i"></i></span>
+                    }
+                  </div>
+                }
+                @case ('apilada') {
+                  <div class="g-apilada">
+                    @for (p of g.partes; track p.nombre) { <i [attr.data-tono]="p.tono" [style.flex]="p.valor"></i> }
+                  </div>
+                  <ul class="g-leyenda">
+                    @for (p of g.partes; track p.nombre) { <li [attr.data-tono]="p.tono"><b></b>{{ p.nombre }}<span class="cifra">{{ p.valor }}</span></li> }
+                  </ul>
+                }
+                @case ('lista') {
+                  <ul class="g-lista">
+                    @for (f of g.filas; track f.texto) { <li><span>{{ f.texto }}</span><b [attr.data-tono]="f.tono">{{ f.valor }}</b></li> }
+                  </ul>
+                }
+              }
+            }
+          </article>
+        }
+      </div>
+    </div>
+  }
+
+  @case ('puesta') {
+    <div class="cuerpo puesta">
+      <div class="p-columna">
+        <p class="rotulo">Caja nueva · {{ v.caja }}</p>
+        <strong class="p-titulo">Dejemos esta caja lista para vender.</strong>
+        @for (p of v.pasos; track p.pregunta; let i = $index) {
+          <div class="paso" [attr.data-estado]="p.estado">
+            <b class="circulo">{{ p.estado === 'hecho' ? '✓' : p.estado === 'problema' ? '!' : i + 1 }}</b>
+            <span><strong>{{ p.pregunta }}</strong>@if (p.detalle) { <small>{{ p.detalle }}</small> }</span>
+          </div>
+        }
+        <span class="boton grande" [class.apagado]="true">Terminar y abrir caja</span>
+        <small class="centro">Se habilita cuando los seis pasos estén hechos.</small>
+      </div>
+    </div>
+  }
+
+  @case ('finanzas') {
+    @let c = cuadre()!;
+    <div class="cuerpo finanzas">
+      <div class="columna">
+        <section class="panel diferencia">
+          <p class="rotulo">Efectivo contado frente a esperado</p>
+          <p class="fila"><span>Fondo inicial</span><span class="cifra">{{ v.fondo | dinero }}</span></p>
+          <p class="fila"><span>Ventas en efectivo · {{ v.ventasEfectivo.ventas }}</span><span class="cifra">{{ v.ventasEfectivo.monto | dinero }}</span></p>
+          @for (s of v.salidas; track s.motivo) { <p class="fila resta"><span>{{ s.motivo }}</span><span class="cifra">−{{ s.monto | dinero }}</span></p> }
+          <p class="fila esperado"><span>Esperado</span><span class="cifra">{{ c.esperado | dinero }}</span></p>
+          <p class="fila"><span>Contado por la cajera</span><span class="cifra">{{ v.contado | dinero }}</span></p>
+          @if (c.diferencia < 0) {
+            <p class="resultado-f falta">▼ Falta {{ abs(c.diferencia) | dinero }}</p>
+          } @else if (c.diferencia > 0) {
+            <p class="resultado-f sobra">▲ Sobra {{ c.diferencia | dinero }}</p>
+          } @else {
+            <p class="resultado-f cuadra">✓ Cuadra $0</p>
+          }
+          <small>{{ v.estado === 'autorizada' ? 'Queda registrada en el turno. Se informa a la jefatura de Retail.' : 'Siguiente paso: revisar las ventas en efectivo del turno.' }}</small>
+        </section>
+        <div class="medios-f">
+          @for (m of v.medios; track m.medio) {
+            <span><small>{{ m.medio }}</small><b class="cifra">{{ m.monto | dinero }}</b><small>{{ m.ventas }} ventas</small></span>
+          }
+        </div>
+        <section class="panel">
+          <p class="rotulo">Pagos con terminal externo informados</p>
+          @for (x of v.externos; track x.medio) { <p class="fila"><span>{{ x.medio }}</span><span class="cifra">{{ x.monto | dinero }}</span></p> }
+          <small>No suman efectivo.</small>
+        </section>
+      </div>
+      <section class="panel ventas-f">
+        <header class="p-cabeza"><strong>Ventas del turno</strong><span class="buscar-f">Monto, autorización o folio</span></header>
+        @for (x of v.ventas; track x.numero) {
+          <div class="venta-f" [class.cambiada]="x.antes">
+            <span class="cifra tenue">{{ x.hora }}</span>
+            <span class="cifra numero">{{ x.numero }}</span>
+            <span class="medio-f" [attr.data-medio]="x.medio">{{ x.medio }}</span>
+            <b class="cifra">{{ x.monto | dinero }}</b>
+            @if (x.antes) { <small class="antes">Antes: {{ x.antes }} · venta con débito que quedó como efectivo</small> }
+          </div>
+        }
+        <footer class="pie-f">
+          @switch (v.estado) {
+            @case ('revisando') { <span class="boton grande apagado">Autorizar cambios y cerrar revisión</span> }
+            @case ('cambiada') {
+              <p class="supervisor">Supervisor: <b>paula.soto</b> · Motivo: <b>Venta con débito registrada como efectivo</b></p>
+              <span class="boton grande">Autorizar 1 cambio y cerrar revisión</span>
+            }
+            @case ('autorizada') { <p class="cuadra">✓ Corrección autorizada y auditada · Rosa Fuentes · 18:51 · Antes: Efectivo → Tarjeta. No genera otro cobro.</p> }
+          }
+        </footer>
+      </section>
+    </div>
+  }
+}

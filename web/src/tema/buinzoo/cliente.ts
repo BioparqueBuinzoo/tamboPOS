@@ -6,7 +6,9 @@
  * salvo el colaborador del ejemplo de beneficio, que Buinzoo pidió mostrar.
  * Para otra empresa: copiar esta carpeta y reemplazar este archivo (ver docs/Tema-y-marca.md).
  */
-import type { ComandaPapel, Cliente, Fotograma, Mesa, Modal, PlanoSalon, Producto } from '../tipos';
+import type {
+  ComandaPapel, Cliente, ConteoTraspaso, Fotograma, Gestion, Mesa, Modal, PlanoSalon, Producto, Telefono, Traspaso, VistaFinanzas,
+} from '../tipos';
 
 /* ------------------------------------------------- Catálogos de ejemplo */
 
@@ -196,6 +198,271 @@ const comandaMesa9: ComandaPapel = {
   items: [ { cantidad: 2, nombre: 'Lomo vetado', notas: ['1 a punto', '1 tres cuartos'] }, { cantidad: 1, nombre: 'Menú infantil' } ],
 };
 
+/* -------------------------------------------- Bodega, administración y Finanzas */
+
+const menuBodega: Gestion['menu'] = [
+  { grupo: 'Resumen', items: [ { texto: 'Tablero', ico: 'grafico' } ] },
+  { grupo: 'Inventario', items: [
+    { texto: 'Productos', ico: 'caja2' }, { texto: 'Movimientos', ico: 'camion' },
+    { texto: 'Kardex', ico: 'lista' }, { texto: 'Reposición', ico: 'alerta' } ] },
+];
+const menuAdmin: Gestion['menu'] = [
+  { grupo: 'Resumen', items: [ { texto: 'Tablero', ico: 'grafico' } ] },
+  { grupo: 'Inventario', items: [ { texto: 'Productos', ico: 'caja2' }, { texto: 'Reposición', ico: 'alerta' } ] },
+  { grupo: 'Administración', items: [
+    { texto: 'Puesta en marcha', ico: 'caja' }, { texto: 'Usuarios y accesos', ico: 'lista' },
+    { texto: 'Alertas de folios', ico: 'alerta' } ] },
+];
+const menuFinanzas: Gestion['menu'] = [
+  { grupo: 'Resumen', items: [ { texto: 'Tablero', ico: 'grafico' } ] },
+  { grupo: 'Dinero', items: [
+    { texto: 'Turnos por revisar', ico: 'billete' }, { texto: 'Cuadre', ico: 'lista' }, { texto: 'Caja fuerte', ico: 'caja2' } ] },
+  { grupo: 'Reportes', items: [ { texto: 'Ventas', ico: 'grafico' } ] },
+];
+
+/* Movimientos de la Bodega central y traspaso del día (Bodega central → Retail). */
+const bodegaCentral: Gestion = {
+  tipo: 'gestion', area: 'Bodega central', menu: menuBodega, activo: 'Movimientos',
+  titulo: 'Movimientos', subtitulo: 'Bodega central · Entradas, traslados y mermas',
+  operador: { nombre: 'Ana Morales', rol: 'Bodega' },
+  vista: {
+    tipo: 'movimientos',
+    transito: [ { ruta: 'Bodega central → AABB · Fast Food', detalle: '3 productos · 40 piezas · despachó Ana · salió ayer 15:02', accion: 'Ver detalle' } ],
+    recientes: [
+      { tipo: 'Entrada de mercancía', ruta: 'Proveedor → Bodega central', cantidad: 108, quien: 'Ana Morales', hora: 'Ayer 17:20' },
+      { tipo: 'Traslado', ruta: 'Bodega central → AABB', cantidad: -40, quien: 'Ana Morales', hora: 'Ayer 15:02' },
+      { tipo: 'Merma · se rompió', ruta: 'Bodega central', cantidad: -2, quien: 'Ana Morales', hora: 'Ayer 11:10' },
+    ],
+  },
+};
+const lineaPeluches = { nombre: 'Peluche jaguar', codigo: 'PJ-0112', hay: 148, cantidad: 24 };
+const lineaPoleras = { nombre: 'Polera del parque · Talla M', codigo: 'PP-0207-M', hay: 60, cantidad: 12 };
+const traspaso = (lineas: Traspaso['lineas'], estado: Traspaso['estado']): Traspaso => ({
+  tipo: 'traspaso', origen: 'Bodega central', destino: 'Retail', estado, lineas,
+  sugeridos: [
+    { nombre: 'Peluche jaguar', agregado: true },
+    { nombre: 'Polera del parque', agregado: lineas.length > 1 },
+    { nombre: 'Gorro safari', agregado: false },
+    { nombre: 'Botella reutilizable', agregado: false },
+  ],
+});
+
+/* En Retail: el traspaso llega y se cuenta. */
+const bodegaRetail: Gestion = {
+  ...bodegaCentral, area: 'Retail', subtitulo: 'Retail · Lo que llega y lo que sale',
+  operador: { nombre: 'Camila Rojas', rol: 'Retail' },
+  vista: {
+    tipo: 'movimientos',
+    transito: [ { ruta: 'Traslado Bodega central → Retail', detalle: '2 productos · 36 piezas · despachó Ana · salió hoy 09:34', accion: 'Contar lo recibido' } ],
+    recientes: [
+      { tipo: 'Ventas del día', ruta: 'Retail', cantidad: -2, quien: 'Caja 1', hora: 'Hoy 08:02' },
+      { tipo: 'Merma · llegó dañado', ruta: 'Retail', cantidad: -2, quien: 'Camila Rojas', hora: 'Ayer 18:40' },
+      { tipo: 'Traslado', ruta: 'Bodega central → Retail', cantidad: 60, quien: 'Camila Rojas', hora: '12 dic 10:05' },
+    ],
+  },
+};
+const conteo = (polera: number | undefined, estado: ConteoTraspaso['estado']): ConteoTraspaso => ({
+  tipo: 'conteo', origen: 'Bodega central', documento: 'Traslado T-0318', estado,
+  lineas: [
+    { nombre: 'Peluche jaguar', codigo: 'PJ-0112', despachado: 24, contado: 24 },
+    { nombre: 'Polera del parque · Talla M', codigo: 'PP-0207-M', despachado: 12, contado: polera },
+  ],
+});
+
+/* Devolución de una venta de ayer, pagada con tarjeta: el reembolso es un reverso. */
+const devolucion = (estado: 'eligiendo' | 'autorizando' | 'nota'): Modal => ({
+  tipo: 'devolucion', estado,
+  boleta: 'Boleta 000119 · Caja 1',
+  detalle: '20/12/26 · 17:41 · $12.990 · Débito · Cobrada en Retail',
+  vuelve: [ { nombre: 'Peluche jaguar', precio: 12990, cantidad: 1, maximo: 1 } ],
+  reembolso: 'Reverso en tarjeta',
+  motivo: 'Regalo repetido',
+  supervisor: estado === 'eligiendo' ? undefined : 'paula.soto',
+  nota: estado === 'nota'
+    ? { folio: 'Nota de crédito 000041', fecha: '21/12/26 12:43', atendio: 'Camila Rojas', autorizo: 'Paula Soto · Supervisora', bodega: 'Retail' }
+    : undefined,
+});
+
+/* Retiro de efectivo a la caja fuerte (no muestra saldo de la caja). */
+const retiro = (registrado: boolean): Modal => ({
+  tipo: 'efectivo', sentido: 'Retiro', monto: 40000,
+  motivos: ['Retiro a caja fuerte', 'Pago a proveedor', 'Compra para el local'], motivo: 'Retiro a caja fuerte',
+  ruta: 'Caja 1 → Caja fuerte de Retail', responsable: 'Camila Rojas', registrado,
+  registro: registrado ? [ { hora: '17:30', motivo: 'Retiro a caja fuerte', monto: -40000 } ] : [],
+});
+
+/* Revisión de Finanzas del turno de Caja 1. Una venta con débito quedó como efectivo. */
+const ventasTurno: VistaFinanzas['ventas'] = [
+  { hora: '18:12', numero: '#1094', medio: 'Efectivo', monto: 9990 },
+  { hora: '17:05', numero: '#1088', medio: 'Tarjeta', monto: 25980 },
+  { hora: '16:12', numero: '#1074', medio: 'Tarjeta', monto: 22384 },
+  { hora: '14:47', numero: '#1063', medio: 'Efectivo', monto: 3490 },
+  { hora: '11:46', numero: '#1051', medio: 'Pago offline', monto: 9990 },
+  { hora: '08:02', numero: '#1032', medio: 'Efectivo', monto: 21980 },
+];
+const finanzas = (estado: VistaFinanzas['estado']): Gestion => {
+  // La fila se marca al elegir el nuevo medio; los totales cambian solo cuando el Supervisor autoriza.
+  const marcada = estado !== 'revisando';
+  const corregida = estado === 'autorizada';
+  return {
+    tipo: 'gestion', area: 'Finanzas', menu: menuFinanzas, activo: 'Turnos por revisar',
+    titulo: 'Revisión del turno', subtitulo: 'Retail · Caja 1 · Camila Rojas · 08:00 a 18:36',
+    operador: { nombre: 'Rosa Fuentes', rol: 'Finanzas' },
+    acciones: ['Resumen impreso'],
+    vista: {
+      tipo: 'finanzas', estado,
+      turno: 'Retail · Caja 1 · Turno mañana y tarde',
+      fondo: 20000,
+      ventasEfectivo: corregida ? { monto: 68950, ventas: 6 } : { monto: 72440, ventas: 7 },
+      salidas: [ { motivo: 'Retiro a caja fuerte', monto: 40000 } ],
+      contado: 48450,
+      medios: [
+        corregida ? { medio: 'Efectivo', monto: 68950, ventas: 6 } : { medio: 'Efectivo', monto: 72440, ventas: 7 },
+        corregida ? { medio: 'Tarjeta', monto: 99840, ventas: 10 } : { medio: 'Tarjeta', monto: 96350, ventas: 9 },
+        { medio: 'Transferencia', monto: 0, ventas: 0 },
+      ],
+      externos: [ { medio: 'Pago offline · 000123', monto: 9990 } ],
+      ventas: ventasTurno.map((v) => (marcada && v.numero === '#1063' ? { ...v, medio: 'Tarjeta', antes: 'Efectivo' } : v)),
+    },
+  };
+};
+
+/* Administración: tablero del día, productos y puesta en marcha. */
+const filasProductos: Extract<Gestion['vista'], { tipo: 'productos' }>['filas'] = [
+  { producto: 'Peluche jaguar', local: 'Retail', precio: 12990, stock: 47, estado: 'Activo' },
+  { producto: 'Polera del parque', local: 'Retail', precio: 14990, stock: 24, estado: 'Activo' },
+  { producto: 'Gorro safari', local: 'Retail', precio: 9990, stock: 3, estado: 'Stock bajo' },
+  { producto: 'Botella reutilizable', local: 'Retail', precio: 8990, stock: 12, estado: 'Activo' },
+  { producto: 'Libro para colorear', local: 'Retail', precio: 5990, stock: 30, estado: 'Precio programado' },
+  { producto: 'Llavero de tigre', local: 'Retail', precio: 3490, stock: 41, estado: 'Activo' },
+];
+const administracion: Omit<Gestion, 'vista' | 'activo' | 'titulo' | 'subtitulo'> = {
+  tipo: 'gestion', area: 'Administración', menu: menuAdmin, operador: { nombre: 'Paula Soto', rol: 'Supervisora' },
+};
+const tableroDia: Gestion = {
+  ...administracion, activo: 'Tablero', titulo: 'Tablero', subtitulo: 'Lunes 21 de diciembre · Todos los locales',
+  acciones: ['Acomodar', '+ Agregar gráfica'],
+  vista: {
+    tipo: 'tablero', fecha: 'Lunes 21 de diciembre', categoria: 'Todas',
+    actualizado: 'Últimos datos recibidos a las 21:05 · Todas las cajas al día',
+    categorias: [
+      { nombre: 'Todas', cantidad: 12 }, { nombre: 'Ventas', cantidad: 8 }, { nombre: 'Inventario', cantidad: 6 },
+      { nombre: 'Dinero', cantidad: 7 }, { nombre: 'Operación', cantidad: 5 }, { nombre: 'Clientes', cantidad: 4 },
+    ],
+    tarjetas: [
+      { titulo: 'Venta de hoy', texto: 'Por hora, todos los locales', periodo: 'Hoy', valor: '$4.812.600', categoria: 1,
+        cambio: { texto: '6,1 % frente al lunes pasado', sube: true },
+        grafico: { tipo: 'serie', valores: [2, 4, 7, 9, 12, 18, 15, 11, 13, 16, 10, 5], destacado: 5 } },
+      { titulo: 'Ventas por local', texto: 'Cada local con su color', periodo: 'Hoy', valor: '3 locales', categoria: 1,
+        grafico: { tipo: 'barras', filas: [
+          { nombre: 'Retail', valor: 1948300, texto: '$1.948.300' },
+          { nombre: 'AABB · Fast Food', valor: 1702900, texto: '$1.702.900' },
+          { nombre: 'Restaurante', valor: 1161400, texto: '$1.161.400' } ] } },
+      { titulo: 'Ticket promedio', texto: 'Venta dividida por boletas', periodo: '30 días', valor: '$9.870', categoria: 1,
+        cambio: { texto: '2,4 % frente al mes anterior', sube: true },
+        grafico: { tipo: 'serie', valores: [8, 9, 8, 10, 9, 11, 10, 12, 11, 12, 13, 12] } },
+      { titulo: 'Salud del inventario', texto: 'Artículos según su mínimo', periodo: 'Hoy', valor: '208 artículos', categoria: 2,
+        grafico: { tipo: 'apilada', partes: [
+          { nombre: 'Bien', valor: 182, tono: 'ok' }, { nombre: 'Bajo su mínimo', valor: 14, tono: 'aviso' },
+          { nombre: 'Sin existencia', valor: 3, tono: 'error' }, { nombre: 'Sin mínimo', valor: 9, tono: 'tenue' } ] } },
+      { titulo: 'Traspasos', texto: 'En tránsito y con diferencia', periodo: 'Hoy', valor: '1 en camino', categoria: 2,
+        grafico: { tipo: 'lista', filas: [
+          { texto: 'Bodega central → AABB · 40 piezas', valor: 'En tránsito', tono: 'aviso' },
+          { texto: 'Bodega central → Retail · 36 piezas', valor: 'Faltan 2', tono: 'error' },
+          { texto: 'Bodega central → Restaurante · 18 piezas', valor: '✓ Completo', tono: 'ok' } ] } },
+      { titulo: 'Cortes recientes', texto: 'Solo Finanzas y Supervisor', periodo: 'Hoy', valor: '3 turnos', categoria: 4,
+        grafico: { tipo: 'lista', filas: [
+          { texto: 'Retail · Caja 1 · Camila', valor: '▼ Falta $500', tono: 'error' },
+          { texto: 'AABB · Caja 1 · Martín', valor: '✓ Cuadra', tono: 'ok' },
+          { texto: 'Restaurante · Salón · Diego', valor: '▲ Sobra $1.200', tono: 'aviso' } ] } },
+    ],
+  },
+};
+const productosAdmin: Gestion = {
+  ...administracion, activo: 'Productos', titulo: 'Productos y precios', subtitulo: 'Todos los locales',
+  acciones: ['Exportar', 'Nuevo producto'], vista: { tipo: 'productos', filas: filasProductos },
+};
+const puestaEnMarcha: Gestion = {
+  ...administracion, activo: 'Puesta en marcha', titulo: 'Puesta en marcha', subtitulo: 'Retail · Caja 3 · Equipo nuevo',
+  vista: {
+    tipo: 'puesta', caja: 'Retail · Caja 3',
+    pasos: [
+      { pregunta: '¿Qué local es?', estado: 'hecho', detalle: 'Retail · Caja 3' },
+      { pregunta: '¿Qué terminal Getnet usa?', estado: 'hecho', detalle: 'Terminal 4471-03 · cobro de prueba aprobado 10:31' },
+      { pregunta: '¿Qué impresoras tiene?', estado: 'hecho', detalle: 'Impresión de prueba enviada 10:42' },
+      { pregunta: '¿Está activo DTE Monitor?', estado: 'problema', detalle: 'DTE Monitor no responde en este equipo' },
+      { pregunta: '¿Hay folios disponibles?', estado: 'pendiente' },
+      { pregunta: '¿Quién trabaja en esta caja?', estado: 'pendiente' },
+    ],
+  },
+};
+
+/* Bodega en Rubros: merma, kardex y reposición sugerida. */
+const mermaRetail: Gestion = {
+  ...bodegaRetail, activo: 'Movimientos',
+  dialogo: {
+    tipo: 'merma', bodega: 'Retail', motivo: 'Se rompió', motivos: ['Se rompió', 'Venció', 'Llegó dañado'],
+    lineas: [
+      { nombre: 'Botella reutilizable', codigo: 'BR-0031', hay: 12, cantidad: 1 },
+      { nombre: 'Llavero de tigre', codigo: 'LT-0450', hay: 41, cantidad: 2 },
+    ],
+  },
+};
+const kardexRetail: Gestion = {
+  ...bodegaRetail, activo: 'Kardex', titulo: 'Kardex', subtitulo: 'Retail · Por qué hay lo que hay',
+  vista: {
+    tipo: 'kardex', articulo: 'Peluche jaguar', bodega: 'Retail', cantidad: 47,
+    movimientos: [
+      { motivo: 'Traspaso desde Bodega central', cantidad: 60, detalle: 'Bodega central → Retail · 12 dic · Traslado T-0291' },
+      { motivo: 'Ventas', cantidad: -11, detalle: 'Retail · 13 al 20 dic · 11 boletas' },
+      { motivo: 'Merma · llegó dañado', cantidad: -2, detalle: 'Retail · 13 dic · Merma M-0087' },
+    ],
+    minimo: { actual: 9, sugerido: 14, explicacion: 'Vende 1,6 al día, 30 % más que el mes pasado. Tu mínimo se queda corto.', estado: 'pendiente' },
+  },
+};
+const reposicionRetail: Gestion = {
+  ...bodegaRetail, activo: 'Reposición', titulo: 'Qué reponer', subtitulo: 'Retail · AABB · Restaurante',
+  acciones: ['Revisar mínimos', 'Exportar CSV'],
+  vista: {
+    tipo: 'reposicion', aviso: '3 mínimos se quedan cortos · según lo que se vende esta semana',
+    filas: [
+      { codigo: 'GS-0118', producto: 'Gorro safari', bodega: 'Retail', minimo: 12, origen: 'Tuyo', hay: 3, enCamino: 0, reponer: 9 },
+      { codigo: 'PP-0207-M', producto: 'Polera del parque · Talla M', bodega: 'Retail', minimo: 16, origen: 'Sugerido', hay: 10, enCamino: 0, reponer: 6 },
+      { codigo: 'HM-0012', producto: 'Helado de mora', bodega: 'AABB', minimo: 40, origen: 'Sugerido', hay: 22, enCamino: 0, reponer: 18 },
+      { codigo: 'BR-0031', producto: 'Botella reutilizable', bodega: 'Retail', minimo: 20, origen: 'Tuyo', hay: 11, enCamino: 6, reponer: 3 },
+      { codigo: 'LC-0009', producto: 'Libro para colorear', bodega: 'Retail', minimo: 8, origen: 'Sugerido', hay: 6, enCamino: 0, reponer: 2 },
+    ],
+  },
+};
+
+/* Vistas en el celular. */
+const telefonosCaja: Telefono[] = [
+  { titulo: 'Punto de venta', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'en-linea',
+    vista: { tipo: 'carro', lineas: [peluche, botella] } },
+  { titulo: 'Pago', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'en-linea',
+    vista: { tipo: 'pago', total: 21980, recibido: 30000 } },
+  { titulo: 'Estado de esta caja', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'sin-conexion', pendientes: 2,
+    vista: { tipo: 'estado', ultimoEnvio: '11:41', ventas: [
+      { boleta: 'Boleta 000233', hora: '11:44', monto: 3490, estado: 'En cola' },
+      { boleta: 'Boleta 000232', hora: '11:43', monto: 9990, estado: 'En cola' },
+      { boleta: 'Boleta 000231', hora: '11:40', monto: 21980, estado: 'Confirmada' } ] } },
+];
+const telefonosGestion: Telefono[] = [
+  { titulo: 'Tablero', lugar: 'Retail', operador: 'Paula Soto', conexion: 'en-linea',
+    vista: { tipo: 'autorizacion', descuento: 'Descuento de 10 % · Retail · Caja 1', sobre: 68700, pide: 'María Ramos', quedan: '4:32', ventaHoy: '$4.812.600' } },
+  { titulo: 'Tablero', lugar: 'Todos los locales', operador: 'Paula Soto', conexion: 'en-linea',
+    vista: { tipo: 'tablero', ventaHoy: '$4.812.600', cambio: '▲ 6,1 % frente al lunes pasado',
+      locales: [
+        { nombre: 'Retail', valor: 1948300, texto: '$1.948.300' },
+        { nombre: 'AABB · Fast Food', valor: 1702900, texto: '$1.702.900' },
+        { nombre: 'Restaurante', valor: 1161400, texto: '$1.161.400' } ],
+      reponer: [ { nombre: 'Gorro safari', hay: 3, reponer: 9 }, { nombre: 'Helado de mora', hay: 22, reponer: 18 } ] } },
+  { titulo: 'Recepción', lugar: 'Retail', operador: 'Camila Rojas', conexion: 'en-linea',
+    vista: { tipo: 'conteo', origen: 'Bodega central', lineas: [
+      { nombre: 'Peluche jaguar', despachado: 24, contado: 24 },
+      { nombre: 'Polera del parque · Talla M', despachado: 12, contado: 10 } ] } },
+];
+
 /* ------------------------------------------------------------- Cliente */
 
 export const cliente: Cliente = {
@@ -277,6 +544,26 @@ export const cliente: Cliente = {
         ],
       },
       {
+        hora: '09:30', horaFin: '09:34', lugar: 'Bodega central',
+        titulo: 'La bodega despacha y lo enviado queda en camino.',
+        texto: 'La mercadería sale de la bodega al despachar, pero no entra a Retail hasta que alguien de allá la cuente.',
+        pasos: [
+          { ...bodegaCentral, dialogo: traspaso([lineaPeluches], 'preparando') },
+          { ...bodegaCentral, dialogo: traspaso([lineaPeluches, lineaPoleras], 'preparando') },
+          { ...bodegaCentral, dialogo: traspaso([lineaPeluches, lineaPoleras], 'despachado') },
+        ],
+      },
+      {
+        hora: '10:15', horaFin: '10:19', lugar: 'Retail',
+        titulo: 'En Retail cuentan lo que llegó.',
+        texto: 'Lo contado entra al inventario. Si falta algo, se abre una incidencia y la diferencia queda a la vista hasta que alguien la explique.',
+        pasos: [
+          { ...bodegaRetail, dialogo: conteo(undefined, 'contando') },
+          { ...bodegaRetail, dialogo: conteo(10, 'contando') },
+          { ...bodegaRetail, dialogo: conteo(10, 'declarado') },
+        ],
+      },
+      {
         hora: '11:42', horaFin: '11:50', lugar: 'Retail',
         titulo: 'Se corta internet y la fila sigue avanzando.',
         texto: 'La caja guarda cada venta en el equipo. Emite boletas y cobra con Pago offline: el cajero anota el número de operación del voucher.',
@@ -298,6 +585,16 @@ export const cliente: Cliente = {
           { ...cajaTienda, conexion: 'sincronizando', pendientes: 2, modal: { tipo: 'sincronizar', pendientes: 2, total: 3 } },
           { ...cajaTienda, conexion: 'sincronizando', pendientes: 1, modal: { tipo: 'sincronizar', pendientes: 1, total: 3 } },
           { ...cajaTienda, pendientes: 0, aviso: { tipo: 'ok', texto: 'En línea · Sin ventas pendientes' }, modal: { tipo: 'sincronizar', pendientes: 0, total: 3 } },
+        ],
+      },
+      {
+        hora: '12:40', horaFin: '12:43', lugar: 'Retail',
+        titulo: 'Una devolución pide permiso y deja su nota de crédito.',
+        texto: 'El Supervisor autoriza con su usuario. La nota de crédito queda unida a la boleta original y el artículo vuelve a la bodega.',
+        pasos: [
+          { ...cajaTienda, modal: devolucion('eligiendo') },
+          { ...cajaTienda, modal: devolucion('autorizando') },
+          { ...cajaTienda, modal: devolucion('nota') },
         ],
       },
       {
@@ -344,13 +641,29 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '18:30', horaFin: '18:36', lugar: 'Retail',
-        titulo: 'Cierre ciego: el cajero cuenta y Finanzas ve la diferencia.',
-        texto: 'El cajero declara lo que contó sin ver lo esperado. Los comprobantes externos se informan aparte y no suman efectivo.',
+        hora: '17:30', horaFin: '17:31', lugar: 'Retail',
+        titulo: 'El efectivo que sobra va a la caja fuerte.',
+        texto: 'Cada retiro queda con monto, motivo, destino y responsable. La caja nunca muestra cuánto debería haber.',
         pasos: [
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 27500, externos: [{ medio: 'Pago offline · 000123', monto: 7000 }], enviado: false } },
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 27500, externos: [{ medio: 'Pago offline · 000123', monto: 7000 }], enviado: true } },
+          { ...cajaTienda, modal: retiro(false) },
+          { ...cajaTienda, modal: retiro(true) },
         ],
+      },
+      {
+        hora: '18:30', horaFin: '18:36', lugar: 'Retail',
+        titulo: 'Cierre ciego: el cajero cuenta sin ver lo esperado.',
+        texto: 'Declara lo que contó y lo confirma una vez. Los comprobantes externos se informan aparte y no suman efectivo.',
+        pasos: [
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], enviado: false } },
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], confirmar: true, enviado: false } },
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], enviado: true } },
+        ],
+      },
+      {
+        hora: '18:45', horaFin: '18:52', lugar: 'Finanzas',
+        titulo: 'Finanzas ve la diferencia y la explica.',
+        texto: 'Una venta con débito quedó como efectivo. Finanzas la corrige con permiso de Supervisor y queda auditada, sin otro cobro.',
+        pasos: [ finanzas('revisando'), finanzas('cambiada'), finanzas('autorizada') ],
       },
     ],
 
@@ -380,7 +693,7 @@ export const cliente: Cliente = {
         { titulo: 'Comprobantes externos', texto: 'Los pagos con terminal externo durante un corte se informan con su número y no suman efectivo.' },
         { titulo: 'Revisión de Finanzas', texto: 'Finanzas compara lo esperado con lo declarado y ve el faltante o sobrante de cada turno.' },
       ],
-      ejemplo: { fondo: 20000, ventasEfectivo: 8000, externos: 7000, declarado: 27500 },
+      ejemplo: { fondo: 20000, ventasEfectivo: 68950, retiros: 40000, externos: 9990, declarado: 48450 },
     },
 
     tablero: {
@@ -426,9 +739,16 @@ export const cliente: Cliente = {
       titulo: 'Mira cómo se ve tamboPOS en cada local.',
       lista: [
         { nombre: 'Retail', titulo: 'Tiendas del parque', puntos: ['Escanea el código y cobra.', 'Devoluciones con autorización.', 'Sigue vendiendo sin internet.'],
-          pantalla: { ...cajaTienda, lineas: [peluche, polera, botella] } },
+          vistas: [
+            { nombre: 'Caja', pantalla: { ...cajaTienda, lineas: [peluche, polera, botella] } },
+            { nombre: 'En el celular', pantalla: { tipo: 'movil', telefonos: telefonosCaja } },
+          ] },
         { nombre: 'AABB · Fast Food', titulo: 'Mesones de comida', puntos: ['Combos con opciones y extras.', 'Número de pedido al confirmar el pago.', 'Comandas para cocina y armado.'],
-          pantalla: { ...cajaMeson, lineas: [ { nombre: 'Combo hamburguesa', detalle: 'Sin pepinillos · Bebida 500 ml', cantidad: 1, precio: 8900 }, { nombre: 'Papas fritas', detalle: 'Agrandadas', cantidad: 1, precio: 3500 }, { nombre: 'Helado de mora', cantidad: 2, precio: 2500 } ] } },
+          vistas: [
+            { nombre: 'Pedido', pantalla: { ...cajaMeson, lineas: [ { nombre: 'Combo hamburguesa', detalle: 'Sin pepinillos · Bebida 500 ml', cantidad: 1, precio: 8900 }, { nombre: 'Papas fritas', detalle: 'Agrandadas', cantidad: 1, precio: 3500 }, { nombre: 'Helado de mora', cantidad: 2, precio: 2500 } ] } },
+            { nombre: 'Venta por peso', pantalla: { ...cajaMeson, ticket: 'Pedido 52', lineas: [ { nombre: 'Bebida 500 ml', cantidad: 1, precio: 2200 } ],
+              modal: { tipo: 'peso', producto: 'Maní confitado a granel', precioKg: 9800, kilos: 0.35, estable: true } } },
+          ] },
         { nombre: 'Restaurante', titulo: 'Salón y terraza', puntos: ['Plano del salón y la terraza.', 'Tiempo desde que se sirvió cada mesa.', 'Precuenta y propina aparte.'],
           pantalla: planoRubro },
         { nombre: 'Cocina', titulo: 'Cocina', puntos: ['En pantalla o con comandas impresas.', 'Cada estación recibe solo lo suyo.', 'Respaldo en papel si se corta la red.'],
@@ -439,15 +759,19 @@ export const cliente: Cliente = {
               { titulo: 'Mesa 7 · Ronda 1', detalle: ['2 Menú infantil'], estado: 'Preparado', minutos: 11 },
               { titulo: 'Mesa 3 · Ronda 1', detalle: ['2 Pollo grillado', '1 Ensalada de la casa'], estado: 'Confirmado', minutos: 1 } ] } } },
           ] },
-        { nombre: 'Administración', titulo: 'Administración', puntos: ['Menús, precios y productos por local.', 'Usuarios, cajas e impresoras.', 'Alertas de folios y pendientes.'],
-          pantalla: { tipo: 'admin', filas: [
-            { producto: 'Peluche jaguar', local: 'Retail', precio: 12990, stock: 47, estado: 'Activo' },
-            { producto: 'Polera del parque', local: 'Retail', precio: 14990, stock: 24, estado: 'Activo' },
-            { producto: 'Gorro safari', local: 'Retail', precio: 9990, stock: 3, estado: 'Stock bajo' },
-            { producto: 'Botella reutilizable', local: 'Retail', precio: 8990, stock: 12, estado: 'Activo' },
-            { producto: 'Libro para colorear', local: 'Retail', precio: 5990, stock: 30, estado: 'Precio programado' },
-            { producto: 'Llavero de tigre', local: 'Retail', precio: 3490, stock: 41, estado: 'Activo' },
-          ] } },
+        { nombre: 'Bodega', titulo: 'Bodega e inventario', puntos: ['Traspasos que quedan en tránsito.', 'Mermas con su motivo.', 'Por qué hay lo que hay y qué reponer.'],
+          vistas: [
+            { nombre: 'Merma', pantalla: mermaRetail },
+            { nombre: 'Kardex', pantalla: kardexRetail },
+            { nombre: 'Qué reponer', pantalla: reposicionRetail },
+          ] },
+        { nombre: 'Administración', titulo: 'Administración', puntos: ['Tablero de todos los locales.', 'Productos, precios y usuarios.', 'Puesta en marcha de cada caja.'],
+          vistas: [
+            { nombre: 'Tablero', pantalla: tableroDia },
+            { nombre: 'Productos', pantalla: productosAdmin },
+            { nombre: 'Puesta en marcha', pantalla: puestaEnMarcha },
+            { nombre: 'En el celular', pantalla: { tipo: 'movil', telefonos: telefonosGestion } },
+          ] },
       ],
     },
 

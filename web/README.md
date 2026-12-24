@@ -30,7 +30,7 @@ npm run preview   # sirve dist/web/browser en http://localhost:4300
 | `src/tema/` | **Todo lo que cambia por empresa.** `base.css` (tokens semánticos), `tipos.ts` (contrato), `activo.ts` (empresa activa) y una carpeta por empresa con `tema.css` y `cliente.ts`. Guía: [Tema y marca](../docs/Tema-y-marca.md). |
 | `public/tema/<empresa>/` | Logo y letras de la empresa. |
 | `src/app/portada/` | Portada y recorrido «Un día» (`dia/`). |
-| `src/app/compartido/caja-demo/` | Maqueta de las pantallas, dibujada a 1040 × 660 y escalada: inicio de sesión (`ingreso-caja`), caja (encabezado en `encabezado.css`), plano del restaurante (`plano-salon`), cocina, comandas impresas (`comandas-papel`) y administración. |
+| `src/app/compartido/caja-demo/` | Maqueta de las pantallas, dibujada a 1040 × 660 y escalada: inicio de sesión (`ingreso-caja`), caja (encabezado en `encabezado.css`), plano del restaurante (`plano-salon`), cocina, comandas impresas (`comandas-papel`), gestión de bodega, administración y Finanzas (`gestion-vista`) y teléfonos (`movil-demo`). |
 | `src/app/compartido/fondo-ciudad.ts` | Fondo animado de bloques (los locales) en Canvas 2D. |
 | `src/app/acceso/` | Inicio de sesión. |
 

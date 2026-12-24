@@ -49,16 +49,19 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 
 | Escena | Demostración con datos ficticios | Guía de UX/UI |
 |---|---|---|
-| 1 · Apertura | El cajero reconoce local, turno y caja disponible. | [Venta guiada](UX-UI.md#venta) |
+| 1 · Apertura | El cajero reconoce local, turno y caja disponible, y declara el efectivo con que abre. | [Venta guiada](UX-UI.md#venta) |
 | 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. | [Venta guiada y pago](UX-UI.md#venta) |
-| 3 · Abastecimiento | Bodega recibe una compra y prepara un despacho. | [Recepción y despacho](UX-UI.md#bodega) |
-| 4 · Corte de internet | La caja indica folios y operaciones guardadas. | [Pérdida de internet](UX-UI.md#red) |
-| 5 · Reconexión | El contador disminuye con cada envío confirmado. | [Recuperación de la conexión](UX-UI.md#reconexion) |
-| 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
-| 7 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
-| 8 · Recepción | El equipo compara el despacho y el conteo real. | [Conteo de un traspaso](UX-UI.md#recepcion) |
-| 9 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
-| 10 · Cierre | El cajero declara el efectivo. Finanzas revisa diferencias en una vista separada. | [Efectivo y cierre](UX-UI.md#cierre) y [tableros](UX-UI.md#administracion) |
+| 3 · Despacho | Bodega central prepara un traspaso y lo deja en tránsito. | [Recepción y despacho](UX-UI.md#bodega) |
+| 4 · Recepción | Retail cuenta lo que llegó y la diferencia abre una incidencia. | [Conteo de un traspaso](UX-UI.md#recepcion) |
+| 5 · Corte de internet | La caja indica folios y operaciones guardadas. | [Pérdida de internet](UX-UI.md#red) |
+| 6 · Reconexión | El contador disminuye con cada envío confirmado. | [Recuperación de la conexión](UX-UI.md#reconexion) |
+| 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. | [Devoluciones](UX-UI.md#devoluciones) |
+| 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
+| 9 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
+| 10 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
+| 11 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
+| 12 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
+| 13 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 

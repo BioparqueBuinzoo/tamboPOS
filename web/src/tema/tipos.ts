@@ -74,10 +74,53 @@ export type Modal =
   | Resultado
   /** Apertura de caja: el cajero cuenta el efectivo del cajón y declara el fondo. */
   | { tipo: 'apertura'; turno: string; billetes: { valor: number; cantidad?: number }[]; estado: 'contando' | 'lista' }
-  | { tipo: 'entrada'; documento: string; origen: string; destino: string; lineas: { nombre: string; esperado: number; recibido: number }[]; estado: 'revisando' | 'registrada' }
   | { tipo: 'sincronizar'; pendientes: number; total: number }
   | { tipo: 'kds'; estacion: string; pedidos: { titulo: string; detalle: string[]; estado: 'Confirmado' | 'En preparación' | 'Preparado'; minutos: number }[] }
-  | { tipo: 'cierre'; contado?: number; externos: { medio: string; monto: number }[]; enviado: boolean };
+  /** Cierre ciego. confirmar: pide confirmar lo contado antes de enviarlo (no se puede cambiar después). */
+  | { tipo: 'cierre'; contado?: number; externos: { medio: string; monto: number }[]; confirmar?: boolean; enviado: boolean }
+  | Devolucion
+  | MovimientoEfectivo
+  | VentaPorPeso;
+
+/**
+ * Devolución de una venta anterior. Siempre pide permiso de Supervisor y genera una nota de crédito
+ * unida a la boleta original. estado: eligiendo → autorizando → nota.
+ */
+export interface Devolucion {
+  tipo: 'devolucion';
+  boleta: string; // «Boleta 000119 · Caja 1»
+  detalle: string; // fecha, monto y medio de la venta original
+  vuelve: { nombre: string; precio: number; cantidad: number; maximo: number }[];
+  reembolso: 'Efectivo' | 'Reverso en tarjeta';
+  motivo: string;
+  estado: 'eligiendo' | 'autorizando' | 'nota';
+  supervisor?: string;
+  /** Nota de crédito emitida (estado «nota»). */
+  nota?: { folio: string; fecha: string; atendio: string; autorizo: string; bodega: string };
+}
+
+/** Retiro o ingreso de efectivo del turno. Nunca muestra saldo ni efectivo esperado. */
+export interface MovimientoEfectivo {
+  tipo: 'efectivo';
+  sentido: 'Retiro' | 'Ingreso';
+  monto?: number;
+  motivos: string[];
+  motivo?: string;
+  ruta: string; // «Caja 1 → Caja fuerte de Retail»
+  responsable: string;
+  registrado: boolean;
+  /** Movimientos de este turno (solo este turno). */
+  registro: { hora: string; motivo: string; monto: number }[];
+}
+
+/** Producto que se vende por peso: la balanza entrega la lectura y la caja calcula el importe. */
+export interface VentaPorPeso {
+  tipo: 'peso';
+  producto: string;
+  precioKg: number;
+  kilos: number;
+  estable: boolean;
+}
 
 /** Estado de una píldora del encabezado. alerta: muestra un signo de exclamación en vez del punto. */
 export interface EstadoPildora {
@@ -130,7 +173,7 @@ export interface BloqueDinero {
   texto: string;
   pasos: { titulo: string; texto: string }[];
   /** Números del ejemplo del cierre ciego */
-  ejemplo: { fondo: number; ventasEfectivo: number; externos: number; declarado: number };
+  ejemplo: { fondo: number; ventasEfectivo: number; retiros: number; externos: number; declarado: number };
 }
 
 export interface BloqueTablero {
@@ -185,7 +228,8 @@ export interface Voucher {
 export type Pantalla =
   | Fotograma
   | { tipo: 'kds'; modal: Modal & { tipo: 'kds' } }
-  | { tipo: 'admin'; filas: FilaAdmin[] }
+  | Gestion
+  | Movil
   | PlanoSalon
   | ComandasImpresas
   | Ingreso;
@@ -252,6 +296,156 @@ export interface FilaAdmin {
   precio: number;
   stock: number;
   estado: 'Activo' | 'Stock bajo' | 'Precio programado';
+}
+
+/* --------------------------------------------- Gestión: bodega, administración y Finanzas */
+
+export type Icono = 'caja' | 'lista' | 'caja2' | 'camion' | 'alerta' | 'grafico' | 'billete';
+
+/** Pantalla de gestión: menú lateral, encabezado, una vista y, a veces, un diálogo encima. */
+export interface Gestion {
+  tipo: 'gestion';
+  /** Lo que se lee bajo la marca: «Bodega central», «Administración», «Finanzas». */
+  area: string;
+  menu: { grupo: string; items: { texto: string; ico: Icono }[] }[];
+  activo: string;
+  titulo: string;
+  subtitulo: string;
+  operador: { nombre: string; rol: string };
+  /** Botones del encabezado. El último va en color de acción. */
+  acciones?: string[];
+  vista: VistaGestion;
+  dialogo?: DialogoGestion;
+}
+
+export type VistaGestion =
+  | { tipo: 'productos'; filas: FilaAdmin[] }
+  | VistaMovimientos
+  | VistaKardex
+  | VistaReposicion
+  | VistaTablero
+  | VistaPuesta
+  | VistaFinanzas;
+
+/** Movimientos de inventario de una bodega: acciones, lo que está en tránsito y lo reciente. */
+export interface VistaMovimientos {
+  tipo: 'movimientos';
+  transito: { ruta: string; detalle: string; accion: string }[];
+  recientes: { tipo: string; ruta: string; cantidad: number; quien: string; hora: string }[];
+}
+
+/** Explicación del saldo de un artículo y sugerencia de mínimo. */
+export interface VistaKardex {
+  tipo: 'kardex';
+  articulo: string;
+  bodega: string;
+  cantidad: number;
+  movimientos: { motivo: string; cantidad: number; detalle: string }[];
+  minimo: { actual: number; sugerido: number; explicacion: string; estado: 'pendiente' | 'aceptada' };
+}
+
+export interface VistaReposicion {
+  tipo: 'reposicion';
+  aviso: string;
+  filas: { codigo: string; producto: string; bodega: string; minimo: number; origen: 'Tuyo' | 'Sugerido'; hay: number; enCamino: number; reponer: number }[];
+}
+
+export interface VistaTablero {
+  tipo: 'tablero';
+  fecha: string;
+  actualizado: string;
+  categoria: string;
+  categorias: { nombre: string; cantidad: number }[];
+  tarjetas: TarjetaTablero[];
+}
+
+export interface TarjetaTablero {
+  titulo: string;
+  texto: string;
+  periodo: string;
+  valor: string;
+  categoria: 1 | 2 | 3 | 4 | 5 | 6;
+  ancha?: boolean;
+  /** Comparación con el periodo anterior. */
+  cambio?: { texto: string; sube: boolean };
+  grafico?:
+    | { tipo: 'barras'; filas: { nombre: string; valor: number; texto: string; aviso?: string }[] }
+    | { tipo: 'serie'; valores: number[]; destacado?: number }
+    | { tipo: 'apilada'; partes: { nombre: string; valor: number; tono: 'ok' | 'aviso' | 'error' | 'tenue' }[] }
+    | { tipo: 'lista'; filas: { texto: string; valor: string; tono?: 'ok' | 'aviso' | 'error' }[] };
+}
+
+/** Asistente de puesta en marcha de una caja. */
+export interface VistaPuesta {
+  tipo: 'puesta';
+  caja: string;
+  pasos: { pregunta: string; estado: 'hecho' | 'actual' | 'pendiente' | 'problema'; detalle?: string }[];
+}
+
+/** Revisión de Finanzas de un turno: esperado frente a contado y corrección del medio de pago. */
+export interface VistaFinanzas {
+  tipo: 'finanzas';
+  turno: string; // «Retail · Caja 1 · Camila Rojas · 08:00 a 18:36»
+  fondo: number;
+  ventasEfectivo: { monto: number; ventas: number };
+  salidas: { motivo: string; monto: number }[];
+  contado: number;
+  medios: { medio: string; monto: number; ventas: number }[];
+  externos: { medio: string; monto: number }[];
+  ventas: { hora: string; numero: string; medio: string; monto: number; antes?: string }[];
+  estado: 'revisando' | 'cambiada' | 'autorizada';
+}
+
+export type DialogoGestion = Traspaso | ConteoTraspaso | Merma;
+
+/** Traspaso entre bodegas: lo despachado queda en tránsito hasta que el destino lo cuenta. */
+export interface Traspaso {
+  tipo: 'traspaso';
+  origen: string;
+  destino: string;
+  sugeridos: { nombre: string; agregado: boolean }[];
+  lineas: { nombre: string; codigo: string; hay: number; cantidad: number }[];
+  estado: 'preparando' | 'despachado';
+}
+
+/** Conteo en destino de un traspaso recibido. */
+export interface ConteoTraspaso {
+  tipo: 'conteo';
+  origen: string;
+  documento: string;
+  lineas: { nombre: string; codigo: string; despachado: number; contado?: number }[];
+  estado: 'contando' | 'declarado';
+}
+
+export interface Merma {
+  tipo: 'merma';
+  bodega: string;
+  motivo: string;
+  motivos: string[];
+  lineas: { nombre: string; codigo: string; hay: number; cantidad: number }[];
+}
+
+/* ---------------------------------------------------- Vistas en el celular */
+
+/** Varios teléfonos lado a lado (390×844 cada uno, dibujados a escala). */
+export interface Movil {
+  tipo: 'movil';
+  telefonos: Telefono[];
+}
+
+export interface Telefono {
+  titulo: string;
+  lugar: string; // «Retail · Caja 1»
+  operador: string;
+  conexion: 'en-linea' | 'sin-conexion';
+  pendientes?: number;
+  vista:
+    | { tipo: 'carro'; lineas: Linea[] }
+    | { tipo: 'pago'; total: number; recibido: number }
+    | { tipo: 'estado'; ultimoEnvio: string; ventas: { boleta: string; hora: string; monto: number; estado: 'En cola' | 'Enviando' | 'Confirmada' }[] }
+    | { tipo: 'autorizacion'; descuento: string; sobre: number; pide: string; quedan: string; ventaHoy: string }
+    | { tipo: 'tablero'; ventaHoy: string; cambio: string; locales: { nombre: string; valor: number; texto: string }[]; reponer: { nombre: string; hay: number; reponer: number }[] }
+    | { tipo: 'conteo'; origen: string; lineas: { nombre: string; despachado: number; contado: number }[] };
 }
 
 /* ----------------------------------------------------------------- Acceso */

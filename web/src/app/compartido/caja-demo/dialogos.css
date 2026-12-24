@@ -1,0 +1,85 @@
+/* Diálogos de devolución, efectivo, venta por peso, cierre y bodega. Va aparte de caja-demo.css por el límite de tamaño. */
+
+.d-boton.oscuro { background: var(--fondo-oscuro); color: var(--texto-sobre-oscuro); }
+.medios.dos { grid-template-columns: repeat(2, 1fr); }
+.botones-dos { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+.fichas span { padding: 5px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--borde-claro); color: var(--texto-suave); }
+.fichas span.activo { background: var(--app-seleccion); color: var(--texto); box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+
+/* Devolución */
+.dialogo.devolucion { position: relative; width: 700px; padding: 0; gap: 0; overflow: hidden; }
+.dv-cabeza { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 18px 14px; border-bottom: 1px solid var(--borde-claro); }
+.dv-cabeza strong { display: block; font-size: 17px; margin: 2px 0; }
+.rotulo-d { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.dv-columnas { display: grid; grid-template-columns: 1fr 1fr; min-height: 190px; }
+.dv-col { padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.dv-col.lleva { background: color-mix(in oklab, var(--app-seleccion) 55%, white); border-left: 1px solid var(--borde-claro); }
+.dv-fila { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.dv-fila.elegida { background: var(--app-seleccion); box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.mini-foto { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--categoria-3); font-size: 15px; }
+.tope { padding: 5px 9px; border-radius: 8px; font-weight: 700; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.dv-buscar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 11px; border-radius: 10px; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); font-size: 12px; color: var(--texto-suave); }
+.dv-vacio { flex: 1; display: grid; place-items: center; font-size: 12px; color: var(--texto-suave); border: 1.5px dashed var(--borde-claro); border-radius: 12px; }
+.dv-pie { display: grid; grid-template-columns: auto 1fr; gap: 12px 18px; align-items: center; padding: 14px 18px 18px; border-top: 1px solid var(--borde-claro); }
+.dv-favor b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--estado-ok); }
+.dv-pie .d-boton { grid-column: 1 / -1; }
+.velo-interno { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in oklab, var(--fondo-oscuro) 45%, transparent); }
+.dialogo.autorizacion { width: 340px; }
+.dialogo.autorizacion > .etiqueta { align-self: flex-start; }
+.dialogo.autorizacion > strong { font-size: 15px; }
+.dialogo.autorizacion .campo-form b { height: 36px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.dialogo.nota-credito { width: 360px; gap: 10px; }
+.nota-credito .voucher { align-self: stretch; text-align: left; }
+.nota-credito .d-boton { align-self: stretch; }
+
+/* Movimientos de efectivo */
+.dialogo.efectivo { width: 420px; gap: 9px; }
+.efectivo .campo-form b { font-size: 20px; font-weight: 700; }
+.ruta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 11px; border-radius: 10px; background: var(--fondo-claro); font-size: 12.5px; font-weight: 600; }
+.reg-fila { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 7px 4px; border-bottom: 1px solid var(--borde-claro); }
+.reg-fila b { color: var(--estado-ok); }
+.reg-fila b.resta { color: var(--estado-error); }
+.efectivo > .d-boton.compacto { align-self: flex-end; }
+
+/* Venta por peso */
+.dialogo.peso { width: 420px; }
+.d-cabeza small { margin-top: 2px; }
+.balanza { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; background: var(--fondo-claro); }
+.balanza b { font-size: 18px; }
+.estado-balanza { font-size: 12px; font-weight: 600; color: var(--estado-ok); }
+.balanza.inestable .estado-balanza { color: var(--estado-aviso); }
+.peso-total { text-align: center; margin: 4px 0; }
+
+/* Confirmación del cierre ciego */
+.confirmar { font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: 10px; background: var(--fondo-claro); }
+
+/* Bodega: traspaso, conteo y merma */
+.dialogo.bodega { width: 620px; gap: 10px; }
+.dialogo.bodega.merma { width: 660px; }
+.e-campos.dos { grid-template-columns: repeat(2, 1fr); }
+.info { font-size: 12px; padding: 9px 12px; border-radius: 10px; background: color-mix(in oklab, var(--estado-info) 10%, white); color: var(--estado-info); font-weight: 500; }
+.buscador-b { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 11px; font-size: 12px; color: var(--texto-suave);
+  box-shadow: inset 0 0 0 1.5px var(--app-primario), 0 0 0 4px color-mix(in oklab, var(--app-primario) 18%, transparent); }
+.sugeridos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sugeridos small { width: 100%; }
+.sugeridos span { padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.sugeridos span.agregado { color: var(--acento-sobre-claro); outline: 1.5px dashed var(--acento-sobre-claro); outline-offset: -1.5px; box-shadow: none; }
+.b-lineas { display: flex; flex-direction: column; gap: 6px; }
+.b-linea { display: grid; grid-template-columns: auto 1fr 96px auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.b-linea:not(:has(.b-n)) { grid-template-columns: 1fr 96px 104px; }
+.b-n { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--fondo-claro); }
+.b-campo { height: 34px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; padding: 0 10px; border-radius: 9px; font-size: 15px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.b-campo small { font-size: 10.5px; font-weight: 500; }
+.b-campo.vacio { box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.papelera { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; background: var(--estado-error-fondo); color: var(--estado-error); }
+.resultado { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; text-align: center; }
+.resultado.ok { background: var(--estado-ok-fondo); color: var(--estado-ok); }
+.resultado.falta { background: var(--estado-error-fondo); color: var(--estado-error); }
+.resultado.sobra { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
+.incidencia { font-size: 12px; padding: 10px 12px; border-radius: 10px; background: var(--estado-error-fondo); color: var(--estado-error); }
+.bodega .e-pie .ok-texto { flex: 1; }
+
+/* Hijos que ocupan el lienzo */
+.gestion-cuerpo { flex: 1; min-height: 0; display: block; }
+.movil { flex: 1; display: block; }

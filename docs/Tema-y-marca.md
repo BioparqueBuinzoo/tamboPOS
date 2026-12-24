@@ -78,7 +78,7 @@ Los titulares usan Grold Rounded con espaciado negativo: `--tracking-titulo: -0.
 
 Lee los colores del tema al iniciar, así que cambia solo con otra empresa. Se pausa fuera de la pantalla y con la pestaña oculta. Con «reducir movimiento» dibuja un cuadro quieto.
 
-**Cámara del recorrido** ([dia.ts](../web/src/app/portada/dia/dia.ts)). La caja vive dentro de una ventana fija. En cada paso la cámara se acerca a la zona que importa: el buscador, la cuenta, el botón de pago, el diálogo, la apertura de caja, el voucher o el panel lateral. El inicio de sesión y el plano del restaurante se ven enteros. La zona se elige sola según el paso (`zona()`), y el desplazamiento entre zonas dura 950 ms. Antes de empezar el recorrido, la maqueta muestra `intro.pantalla`. Al abrir la página esa caja se ve entera difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de que aparezca la hora 8:00. `dia.ts` controla el difuminado con la variable `--filtro-difuso`, y `DIFUSO_INICIAL` fija cuánto parte. El ritmo del recorrido se ajusta con `ALTO_INTRO`, `ALTO_BASE_ESCENA` y `ALTO_POR_PASO`: son pantallas de desplazamiento, y mientras más altos, más lento avanza.
+**Cámara del recorrido** ([dia.ts](../web/src/app/portada/dia/dia.ts)). La caja vive dentro de una ventana fija. En cada paso la cámara se acerca a la zona que importa: el buscador, la cuenta, el botón de pago, el diálogo, la apertura de caja, el voucher, la devolución, el efectivo, el diálogo de bodega o el panel lateral. El inicio de sesión y el plano del restaurante se ven enteros. La zona se elige sola según el paso (`zona()`), y el desplazamiento entre zonas dura 950 ms. Antes de empezar el recorrido, la maqueta muestra `intro.pantalla`. Al abrir la página esa caja se ve entera difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de que aparezca la hora 8:00. `dia.ts` controla el difuminado con la variable `--filtro-difuso`, y `DIFUSO_INICIAL` fija cuánto parte. El ritmo del recorrido se ajusta con `ALTO_INTRO`, `ALTO_BASE_ESCENA` y `ALTO_POR_PASO`: son pantallas de desplazamiento, y mientras más altos, más lento avanza.
 
 <a name="pantallas"></a>
 
@@ -89,13 +89,16 @@ La maqueta ([caja-demo/](../web/src/app/compartido/caja-demo/)) dibuja cualquier
 | Pantalla | Qué muestra | Datos en `cliente.ts` |
 |---|---|---|
 | Inicio de sesión (`tipo: 'ingreso'`) | Pantalla de ingreso de la caja: local, correo, contraseña y botón Entrar. | `local`, `caja`, `correo`, `clave` (puntos escritos), `entrando` |
-| Caja (`Fotograma`) | Catálogo, cuenta, total y diálogos: apertura de caja, pago, voucher del Pago offline, pago aceptado, venta registrada, envíos, cocina y cierre. | `modo`, `lineas`, `modal`, `colaborador`… |
+| Caja (`Fotograma`) | Catálogo, cuenta, total y diálogos: apertura de caja, pago, voucher del Pago offline, pago aceptado, venta registrada, envíos, cocina, devolución con autorización de Supervisor y nota de crédito, movimientos de efectivo, venta por peso y cierre ciego con confirmación. | `modo`, `lineas`, `modal`, `colaborador`… |
 | Plano del restaurante (`tipo: 'plano'`) | Terraza con árboles, salón, barra y mesas numeradas. Las mesas servidas llevan un reloj que avanza en vivo y cambia de color a los 15 minutos. La mesa seleccionada muestra su ficha («Abrir mesa» si está libre). | `zonas`, `arboles`, `plantas`, `barra`, `mesas` (coordenadas en un área de 836 × 528) |
 | Pantalla de cocina (`tipo: 'kds'`) | Pedidos de una estación en tres columnas. | `modal.pedidos` |
 | Comandas impresas (`tipo: 'comandas'`) | Papeles colgados en el riel y la impresora sacando la siguiente. | `comandas`, `imprimiendo` |
-| Administración (`tipo: 'admin'`) | Tabla de productos y precios. | `filas` |
+| Gestión (`tipo: 'gestion'`) | Menú lateral según el perfil, encabezado y una vista: productos, movimientos de bodega, kardex con mínimo sugerido, qué reponer, tablero por categorías, puesta en marcha de una caja o revisión de Finanzas. Encima puede llevar un diálogo de traspaso, conteo de traspaso o merma. Las vistas están en `gestion-vista` y el tablero en `tablero.css`. | `area`, `menu`, `activo`, `vista`, `dialogo` |
+| En el celular (`tipo: 'movil'`) | Tres teléfonos de 390 × 844 lado a lado: carro, pago, estado de esta caja, autorización de descuento, tablero o recepción. | `telefonos` |
 
-Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector; Cocina lo usa para elegir entre pantalla de cocina y comandas impresas.
+Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector: Retail elige entre la caja y el celular, AABB entre el pedido y la venta por peso, Cocina entre pantalla de cocina y comandas impresas, Bodega entre merma, kardex y qué reponer, y Administración entre tablero, productos, puesta en marcha y celular.
+
+`caja-demo.css` está cerca del límite de 24 kB por hoja de estilos. Los estilos nuevos van en hojas aparte (`encabezado.css`, `dialogos.css`, `gestion-vista.css`, `tablero.css`, `movil-demo.css`).
 
 Un `Fotograma` puede traer `ciclo`: dos listas de estados, una para la píldora de conexión y otra para la de folios, que avanzan juntas cada 2,6 segundos y se repiten. Cada estado tiene `texto`, `tono` (`ok`, `aviso` o `error`) y `alerta`, que cambia el punto por un signo de exclamación que pulsa. La caja de portada lo usa (bajo el difuminado se ven los cambios de color) para mostrar la caja sin conexión, sin conexión hace 3 horas y de nuevo en línea, mientras los folios bajan y se reponen.
 
