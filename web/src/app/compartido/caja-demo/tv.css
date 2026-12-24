@@ -1,0 +1,30 @@
+/* Pantalla de cocina: una TV en la pared de la cocina, con marco, brillo y pedestal. */
+.tv-pared {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.05) 1.5px, transparent 1.5px) 0 0 / 58px 34px,
+    linear-gradient(90deg, rgb(0 0 0 / 0.05) 1.5px, transparent 1.5px) 0 0 / 58px 34px,
+    linear-gradient(#eef0ea, #dfe3dc);
+}
+.tv {
+  position: relative; width: 880px; padding: 13px 13px 22px; border-radius: 14px;
+  background: linear-gradient(#26292a, #121414);
+  box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.tv-pantalla {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; display: flex;
+  box-shadow: 0 0 0 1px #000;
+}
+.tv-pantalla .kds-completo { flex: 1; min-width: 0; }
+/* Brillo del vidrio */
+.tv-pantalla::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.03) 32%, transparent 33%);
+}
+.tv-led {
+  position: absolute; left: 50%; bottom: 8px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--acento); box-shadow: 0 0 6px var(--acento);
+}
+.tv-pie { display: flex; flex-direction: column; align-items: center; }
+.tv-pie span { width: 54px; height: 34px; background: linear-gradient(90deg, #1b1e1f, #34383a 50%, #1b1e1f); }
+.tv-pie b { width: 300px; height: 12px; border-radius: 6px 6px 3px 3px; background: linear-gradient(#383c3e, #16191a); box-shadow: 0 10px 16px -8px rgb(0 0 0 / 0.6); }

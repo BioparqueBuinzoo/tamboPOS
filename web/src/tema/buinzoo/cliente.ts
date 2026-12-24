@@ -185,17 +185,19 @@ const planoAbrirMesa = planoRestaurante({ ...salonDelDia, 7: { estado: 'libre', 
 const planoMesaAbierta = planoRestaurante({ ...salonDelDia, 7: { estado: 'ocupada', detalle: '2 personas · Ronda 2 en cocina', seleccionada: true } });
 
 /* Comandas impresas de la parrilla. */
-const comandasParrilla: ComandaPapel[] = [
-  { numero: '0181', local: 'Restaurante · Parrilla', mesa: 'Mesa 7', ronda: 'Ronda 1', garzon: 'Diego', hora: '13:31',
-    items: [ { cantidad: 2, nombre: 'Menú infantil', notas: ['Sin cebolla'] } ] },
-  { numero: '0182', local: 'Restaurante · Parrilla', mesa: 'Mesa 3', ronda: 'Ronda 1', garzon: 'Diego', hora: '13:39',
-    items: [ { cantidad: 2, nombre: 'Pollo grillado' }, { cantidad: 1, nombre: 'Ensalada de la casa', notas: ['Aliño aparte'] } ] },
-  { numero: '0183', local: 'Restaurante · Parrilla', mesa: 'Mesa 10', ronda: 'Ronda 2', garzon: 'Diego', hora: '13:41',
-    items: [ { cantidad: 1, nombre: 'Lomo vetado', notas: ['A punto', 'Papas rústicas'] }, { cantidad: 1, nombre: 'Pollo grillado', notas: ['Sin salsa'] } ] },
+/* Mesa 9: una comanda por estación (Pastas, Parrilla y Postres) y la de armado, que junta todo. */
+const comandaMesa9 = { mesa: 'Mesa 9', ronda: 'Ronda 1', garzon: 'Camila', hora: '13:44' };
+const itemsPastas = [ { cantidad: 1, nombre: 'Fettuccine Alfredo', notas: ['Sin champiñones'] } ];
+const itemsParrilla = [ { cantidad: 2, nombre: 'Lomo vetado', notas: ['1 a punto', '1 tres cuartos'] } ];
+const itemsPostres = [ { cantidad: 2, nombre: 'Leche asada' }, { cantidad: 1, nombre: 'Helado de mora' } ];
+const comandasEstaciones: ComandaPapel[] = [
+  { ...comandaMesa9, numero: '0184', local: 'Restaurante · Pastas', estacion: 'Pastas', items: itemsPastas },
+  { ...comandaMesa9, numero: '0185', local: 'Restaurante · Parrilla', estacion: 'Parrilla', items: itemsParrilla },
+  { ...comandaMesa9, numero: '0186', local: 'Restaurante · Postres', estacion: 'Postres', items: itemsPostres },
 ];
-const comandaMesa9: ComandaPapel = {
-  numero: '0184', local: 'Restaurante · Parrilla', mesa: 'Mesa 9', ronda: 'Ronda 1', garzon: 'Camila', hora: '13:44',
-  items: [ { cantidad: 2, nombre: 'Lomo vetado', notas: ['1 a punto', '1 tres cuartos'] }, { cantidad: 1, nombre: 'Menú infantil' } ],
+const comandaArmado: ComandaPapel = {
+  ...comandaMesa9, numero: '0187', local: 'Restaurante · Armado', estacion: 'Armado',
+  items: [...itemsPastas, ...itemsParrilla, ...itemsPostres],
 };
 
 /* -------------------------------------------- Bodega, administración y Finanzas */
@@ -511,14 +513,14 @@ const getnetSalonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
     { nombre: 'Mesa 12', estado: 'libre', detalle: '4 puestos' } ] } },
   { ...getnetSalon, hora: '14:06', vista: { tipo: 'cuenta', cuenta: 'Mesa 7', detalle: 'Diego · 2 personas', lineas: mesaSiete } },
   { ...getnetSalon, hora: '14:07', vista: { tipo: 'aprobado', cuenta: 'Mesa 7', total: 49400, tarjeta: '2231', aprobacion: '208417',
-    boleta: 'Boleta 000320', impresion: 'impresa', lineas: mesaSiete } },
+    boleta: 'Pre cuenta Mesa 7', documento: 'precuenta', impresion: 'impresa', lineas: mesaSiete } },
 ] };
 
 /* Inventario: solicitud de traspaso 6629 de Karibu, con los datos del registro. */
 const solicitud6629: SolicitudTraspaso = {
   folio: '6,629', creada: '2026-12-12 13:27:02', estado: 'RECEPCIONADA',
-  solicita: 'RESTAURANT KARIBU', usuarioPide: '190',
-  despacha: 'BODEGA CENTRAL KARIBU', usuarioEntrega: '162', despachada: '2026-12-12 13:54:29',
+  solicita: 'RESTAURANT KARIBU', usuarioPide: '190 · Valentina Araya',
+  despacha: 'BODEGA CENTRAL KARIBU', usuarioEntrega: '162 · Rodrigo Pérez', despachada: '2026-12-12 13:54:29',
   compSalida: '0000000000463', compEntrada: '0000000000434', carga: '2026-12-15 11:07:21',
 };
 const lineas6629: VistaSolicitud['lineas'] = [
@@ -540,23 +542,23 @@ const menuTraspasos: Gestion['menu'] = [
 const bodegaKaribu: Omit<Gestion, 'vista'> = {
   tipo: 'gestion', area: 'Bodega central Karibu', menu: menuTraspasos, activo: 'Movimientos de bodega',
   titulo: 'Movimientos de bodega', subtitulo: 'Solicitudes de traspaso',
-  operador: { nombre: 'Usuario 162', rol: 'Bodega' },
+  operador: { nombre: 'Rodrigo Pérez', rol: '162 · Bodega' },
 };
 /* Solicitudes de ejemplo para poblar la bandeja (inventadas). La 6629 es la del registro. */
 const solicitud = (folio: string, hora: string, estado: SolicitudTraspaso['estado'], solicita: string, usuarioPide: string,
   despacha: string, usuarioEntrega = '', despachada = '', compSalida = '', compEntrada = ''): SolicitudTraspaso =>
   ({ folio, creada: '2026-12-12 ' + hora, estado, solicita, usuarioPide, despacha, usuarioEntrega, despachada, compSalida, compEntrada, carga: '' });
 const solicitudesBandeja: SolicitudTraspaso[] = [
-  solicitud('6,636', '17:42:10', 'ABIERTA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU'),
-  solicitud('6,635', '17:05:33', 'ENVIADA', 'RESTAURANT KARIBU', '190', 'BODEGA CENTRAL KARIBU'),
-  solicitud('6,634', '16:48:02', 'EN PROCESO', 'CAFETERÍA KARIBU', '175', 'MERCADO', '148'),
-  solicitud('6,633', '16:20:47', 'DESPACHADA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 16:51:12', '0000000000470'),
-  solicitud('6,632', '15:31:09', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 15:58:40', '0000000000468', '0000000000439'),
-  solicitud('6,631', '15:02:55', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190', 'MERCADO', '148', '2026-12-12 15:20:18', '0000000000466', '0000000000437'),
-  solicitud('6,630', '14:12:30', 'RECEPCIONADA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 14:40:05', '0000000000465', '0000000000436'),
+  solicitud('6,636', '17:42:10', 'ABIERTA', 'BAR KARIBU', '201 · Matías Fuentes', 'BODEGA CENTRAL KARIBU'),
+  solicitud('6,635', '17:05:33', 'ENVIADA', 'RESTAURANT KARIBU', '190 · Valentina Araya', 'BODEGA CENTRAL KARIBU'),
+  solicitud('6,634', '16:48:02', 'EN PROCESO', 'CAFETERÍA KARIBU', '175 · Fernanda Díaz', 'MERCADO', '148 · Tomás Vera'),
+  solicitud('6,633', '16:20:47', 'DESPACHADA', 'BAR KARIBU', '201 · Matías Fuentes', 'BODEGA CENTRAL KARIBU', '162 · Rodrigo Pérez', '2026-12-12 16:51:12', '0000000000470'),
+  solicitud('6,632', '15:31:09', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175 · Fernanda Díaz', 'BODEGA CENTRAL KARIBU', '162 · Rodrigo Pérez', '2026-12-12 15:58:40', '0000000000468', '0000000000439'),
+  solicitud('6,631', '15:02:55', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190 · Valentina Araya', 'MERCADO', '148 · Tomás Vera', '2026-12-12 15:20:18', '0000000000466', '0000000000437'),
+  solicitud('6,630', '14:12:30', 'RECEPCIONADA', 'BAR KARIBU', '201 · Matías Fuentes', 'BODEGA CENTRAL KARIBU', '162 · Rodrigo Pérez', '2026-12-12 14:40:05', '0000000000465', '0000000000436'),
   solicitud6629,
-  solicitud('6,628', '12:44:16', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 13:10:51', '0000000000462', '0000000000433'),
-  solicitud('6,627', '11:58:03', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190', 'MERCADO', '148', '2026-12-12 12:25:37', '0000000000461', '0000000000432'),
+  solicitud('6,628', '12:44:16', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175 · Fernanda Díaz', 'BODEGA CENTRAL KARIBU', '162 · Rodrigo Pérez', '2026-12-12 13:10:51', '0000000000462', '0000000000433'),
+  solicitud('6,627', '11:58:03', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190 · Valentina Araya', 'MERCADO', '148 · Tomás Vera', '2026-12-12 12:25:37', '0000000000461', '0000000000432'),
 ];
 const bandeja6629 = (abriendo?: string): Gestion => ({
   ...bodegaKaribu, acciones: ['Escanear solicitud', 'Exportar movimientos', 'Nueva solicitud'],
@@ -566,11 +568,11 @@ const detalle6629: Gestion = {
   ...bodegaKaribu,
   vista: { tipo: 'solicitud', solicitud: solicitud6629, observaciones: '', totalLineas: 42, lineas: lineas6629,
     eventos: [
-      { estado: 'ABIERTA', fecha: '12-12-2026 13:27', usuario: 'USUARIO 190' },
-      { estado: 'ENVIADA', fecha: '12-12-2026 13:29', usuario: 'USUARIO 190' },
-      { estado: 'EN PROCESO', fecha: '12-12-2026 13:41', usuario: 'USUARIO 162' },
-      { estado: 'DESPACHADA', fecha: '12-12-2026 13:54', usuario: 'USUARIO 162' },
-      { estado: 'RECEPCIONADA', fecha: '15-12-2026 11:07', usuario: 'USUARIO 190' },
+      { estado: 'ABIERTA', fecha: '12-12-2026 13:27', usuario: '190 · Valentina Araya' },
+      { estado: 'ENVIADA', fecha: '12-12-2026 13:29', usuario: '190 · Valentina Araya' },
+      { estado: 'EN PROCESO', fecha: '12-12-2026 13:41', usuario: '162 · Rodrigo Pérez' },
+      { estado: 'DESPACHADA', fecha: '12-12-2026 13:54', usuario: '162 · Rodrigo Pérez' },
+      { estado: 'RECEPCIONADA', fecha: '15-12-2026 11:07', usuario: '190 · Valentina Araya' },
     ] },
 };
 
@@ -881,7 +883,7 @@ export const cliente: Cliente = {
           ] },
         { nombre: 'Cocina', titulo: 'Cocina', puntos: ['En pantalla o con comandas impresas.', 'Cada estación recibe solo lo suyo.', 'Respaldo en papel si se corta la red.'],
           vistas: [
-            { nombre: 'Comandas impresas', pantalla: { tipo: 'comandas', estacion: 'Parrilla', comandas: comandasParrilla, imprimiendo: comandaMesa9 } },
+            { nombre: 'Comandas impresas', pantalla: { tipo: 'comandas', estacion: 'Armado', comandas: comandasEstaciones, imprimiendo: comandaArmado } },
             { nombre: 'Pantalla de cocina', pantalla: { tipo: 'kds', modal: { tipo: 'kds', estacion: 'Parrilla', pedidos: [
               { titulo: 'Mesa 10 · Ronda 2', detalle: ['1 Lomo vetado · A punto', '1 Pollo grillado · Sin salsa'], estado: 'En preparación', minutos: 4 },
               { titulo: 'Mesa 7 · Ronda 1', detalle: ['2 Menú infantil'], estado: 'Preparado', minutos: 11 },
@@ -889,9 +891,10 @@ export const cliente: Cliente = {
           ] },
         { nombre: 'Bodega', titulo: 'Bodega e inventario', puntos: ['Traspasos que quedan en tránsito.', 'Mermas con su motivo.', 'Por qué hay lo que hay y qué reponer.'],
           vistas: [
-            { nombre: 'Merma', pantalla: mermaRetail },
+            { nombre: 'Merma en Local', pantalla: mermaRetail },
             { nombre: 'Kardex', pantalla: kardexRetail },
             { nombre: 'Qué reponer', pantalla: reposicionRetail },
+            { nombre: 'Transferencia', pantalla: detalle6629 },
           ] },
         { nombre: 'Administración', titulo: 'Administración', puntos: ['Tablero de todos los locales.', 'Productos, precios y usuarios.', 'Puesta en marcha de cada caja.'],
           vistas: [

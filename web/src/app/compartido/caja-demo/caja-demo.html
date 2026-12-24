@@ -431,6 +431,9 @@
     }
   } @else if (especial(); as e) {
     @if (e.tipo === 'kds') {
+      <div class="tv-pared">
+      <div class="tv">
+      <div class="tv-pantalla">
       <div class="kds-completo">
         <header class="cabeza oscura">
           <div><strong>Cocina · {{ e.modal.estacion }}</strong><small>Pedidos de la estación</small></div>
@@ -452,6 +455,11 @@
             </div>
           }
         </div>
+      </div>
+      </div>
+      <span class="tv-led" aria-hidden="true"></span>
+      </div>
+      <div class="tv-pie" aria-hidden="true"><span></span><b></b></div>
       </div>
     } @else if (e.tipo === 'plano') {
       <div class="admin">
@@ -587,7 +595,7 @@
               }
               @case ('merma') {
                 <div class="dialogo bodega merma">
-                  <header class="d-cabeza"><strong>Registrar merma</strong><span class="cerrar">×</span></header>
+                  <header class="d-cabeza"><strong>Merma en Local</strong><span class="cerrar">×</span></header>
                   <div class="e-campos dos">
                     <label class="campo-form"><span>Bodega</span><b>{{ d.bodega }}</b></label>
                     <label class="campo-form"><span>Motivo · uno por registro</span><b>{{ d.motivo }}</b></label>

@@ -6,8 +6,13 @@
       @if (v.tipo === 'aprobado') {
         <div class="papel" [attr.data-impresion]="v.impresion">
           <div class="boleta">
-            <strong>BOLETA ELECTRÓNICA</strong>
-            <span>N° {{ v.boleta.replace('Boleta ', '') }}</span>
+            @if (v.documento === 'precuenta') {
+              <strong>PRE CUENTA</strong>
+              <span>{{ v.cuenta }} · No válida como boleta</span>
+            } @else {
+              <strong>BOLETA ELECTRÓNICA</strong>
+              <span>N° {{ v.boleta.replace('Boleta ', '') }}</span>
+            }
             <small>{{ v.lineas.length }} {{ v.lineas.length === 1 ? 'línea' : 'líneas' }} · Tarjeta •••• {{ v.tarjeta }}</small>
             <hr />
             <p class="b-total"><span>TOTAL</span><span>{{ v.total | dinero }}</span></p>
@@ -151,6 +156,8 @@
                     </li>
                     @if (v.pedido) {
                       <li class="hecho">Pedido {{ v.pedido }} · comandas a cocina y armado</li>
+                    } @else if (v.documento === 'precuenta') {
+                      <li class="hecho">La caja cierra la mesa y emite la boleta</li>
                     } @else {
                       <li class="hecho">Cuenta cerrada · una sola venta</li>
                     }
@@ -158,7 +165,7 @@
                 </main>
                 <footer class="g-acciones">
                   <span class="accion ancha">Nueva venta</span>
-                  <span class="secundaria">Reimprimir boleta</span>
+                  <span class="secundaria">Reimprimir {{ v.documento === 'precuenta' ? 'pre cuenta' : 'boleta' }}</span>
                 </footer>
               }
 

@@ -34,7 +34,7 @@ export const ALTO_LIENZO = 660;
   selector: 'app-caja-demo',
   imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja, GestionVista, MovilDemo, GetnetDemo],
   templateUrl: './caja-demo.html',
-  styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css'],
+  styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css', './tv.css'],
   host: { 'aria-hidden': 'true', '[style.--alto-lienzo.px]': 'alto' },
 })
 export class CajaDemo {

@@ -37,6 +37,7 @@ export class Portada {
   protected readonly inventarioVisible = signal(false);
   /** Solicitud de traspaso: bandeja → fila que se abre → detalle, en una sola maqueta. */
   protected readonly pasoSolicitud = signal(0);
+  private readonly tiemposSolicitud: ReturnType<typeof setTimeout>[] = [];
 
   /* Dinero: pasos que avanzan solos (con pausa) */
   protected readonly pasoDinero = signal(0);
@@ -104,15 +105,13 @@ export class Portada {
       }, 5000);
 
       // Solicitud: al verse, abre la fila y muestra el detalle
-      const tiempos: ReturnType<typeof setTimeout>[] = [];
       const ioSolicitud = new IntersectionObserver(
         ([e]) => {
           if (!e?.isIntersecting) return;
           ioSolicitud.disconnect();
           const ultimo = this.c.inventario.solicitud.length - 1;
           if (quieto) return this.pasoSolicitud.set(ultimo);
-          tiempos.push(setTimeout(() => this.pasoSolicitud.set(1), 1600));
-          tiempos.push(setTimeout(() => this.pasoSolicitud.set(ultimo), 2700));
+          this.abrirSolicitud(1600);
         },
         { threshold: 0.6 },
       );
@@ -122,7 +121,7 @@ export class Portada {
       destroy.onDestroy(() => {
         io.disconnect();
         ioSolicitud.disconnect();
-        tiempos.forEach(clearTimeout);
+        this.tiemposSolicitud.forEach(clearTimeout);
         ioDinero.disconnect();
         clearInterval(reloj);
         removeEventListener('scroll', alDesplazar);
@@ -141,6 +140,25 @@ export class Portada {
       if (t < 1) requestAnimationFrame(paso);
     };
     requestAnimationFrame(paso);
+  }
+
+  /** Solicitud: marca la fila y entra al detalle, tras «espera» ms. */
+  private abrirSolicitud(espera: number) {
+    this.tiemposSolicitud.forEach(clearTimeout);
+    this.tiemposSolicitud.length = 0;
+    const ultimo = this.c.inventario.solicitud.length - 1;
+    this.tiemposSolicitud.push(setTimeout(() => this.pasoSolicitud.set(1), espera));
+    this.tiemposSolicitud.push(setTimeout(() => this.pasoSolicitud.set(ultimo), espera + 1100));
+  }
+
+  protected avanzarSolicitud() {
+    this.abrirSolicitud(0);
+  }
+
+  protected retrocederSolicitud() {
+    this.tiemposSolicitud.forEach(clearTimeout);
+    this.tiemposSolicitud.length = 0;
+    this.pasoSolicitud.set(0);
   }
 
   protected elegirDinero(i: number) {

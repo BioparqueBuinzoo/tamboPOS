@@ -40,6 +40,7 @@
 .papel hr { border: 0; border-top: 1.5px dashed #9a9a92; margin: 7px 0; }
 .centro { text-align: center; }
 .chico { font-size: 10px; color: #6b6b63; }
+.estacion { font-size: 15px; font-weight: 700; letter-spacing: 0.12em; }
 .fila { display: flex; justify-content: space-between; gap: 8px; }
 .fila.grande { font-size: 17px; }
 .item { display: grid; grid-template-columns: 24px 1fr; margin-top: 3px !important; }

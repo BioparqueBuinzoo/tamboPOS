@@ -28,7 +28,7 @@ import type { ComandasImpresas } from '../../../tema/tipos';
           <div class="cuerpo-impresora">
             <span class="ranura"></span>
             <span class="luz"></span>
-            <small>Imprimiendo…</small>
+            <small>{{ datos().estacion }} · imprimiendo…</small>
           </div>
         </div>
       }
@@ -47,7 +47,7 @@ import type { ComandasImpresas } from '../../../tema/tipos';
           @for (n of i.notas ?? []; track n) { <p class="nota">› {{ n }}</p> }
         }
         <hr />
-        <p class="centro chico">{{ datos().estacion }}</p>
+        <p class="centro estacion">{{ c.estacion ?? datos().estacion }}</p>
       </div>
     </ng-template>
   `,

@@ -18,7 +18,7 @@
   @case ('movimientos') {
     <div class="cuerpo">
       <div class="acciones-mov">
-        @for (a of ['Entrada de mercancía', 'Traslado entre bodegas', 'Ajuste por conteo', 'Merma', 'Carga inicial']; track a; let i = $index) {
+        @for (a of ['Entrada de mercancía', 'Traslado entre bodegas', 'Ajuste por conteo', 'Merma en Local', 'Carga inicial']; track a; let i = $index) {
           <span class="accion-mov" [class.apagada]="i === 4"><b [style.background]="'var(--categoria-' + (i + 1) + ')'">{{ a[0] }}</b>{{ a }}</span>
         }
       </div>
@@ -264,8 +264,8 @@
             <tr [class.abriendo]="f.folio === v.abriendo">
               <td class="cifra"><b>{{ f.folio }}</b></td>
               <td class="cifra">{{ f.creada.split(' ')[0] }}<small>{{ f.creada.split(' ')[1] }}</small></td>
-              <td>{{ f.solicita }}</td><td class="cifra">{{ f.usuarioPide }}</td>
-              <td>{{ f.despacha }}</td><td class="cifra">{{ f.usuarioEntrega }}</td>
+              <td>{{ f.solicita }}</td><td class="cifra">{{ f.usuarioPide.split(' · ')[0] }}<small>{{ f.usuarioPide.split(' · ')[1] }}</small></td>
+              <td>{{ f.despacha }}</td><td class="cifra">{{ f.usuarioEntrega.split(' · ')[0] }}<small>{{ f.usuarioEntrega.split(' · ')[1] }}</small></td>
               <td class="cifra tenue">{{ f.compSalida }}</td><td class="cifra tenue">{{ f.compEntrada }}</td>
               <td>
                 <span class="etiqueta" [attr.data-estado]="f.estado">{{ f.estado }}</span>

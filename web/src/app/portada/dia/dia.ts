@@ -15,6 +15,8 @@ import { FondoCiudad } from '../../compartido/fondo-ciudad';
 import type { Pantalla } from '../../../tema/tipos';
 
 /** Alto (en pantallas) del tramo de apertura y de cada paso de una escena. */
+/** Segundos sin desplazarse antes de mostrar «Desplázate para avanzar el día». */
+const ESPERA_AVISO_MS = 2500;
 const ALTO_INTRO = 1.3;
 const ALTO_BASE_ESCENA = 0.7;
 const ALTO_POR_PASO = 0.8;
@@ -108,6 +110,9 @@ export class Dia {
   /** Botón flotante «Salta el día completo»: visible dentro del recorrido, hasta llegar a la última escena. */
   private readonly enDia = signal(true);
   protected readonly puedeSaltar = computed(() => this.enDia() && this.indice() < this.escenas.length - 1);
+  /** Aviso «Desplázate»: aparece si el usuario se queda quieto dentro del recorrido; se esconde al avanzar. */
+  private readonly quieto = signal(false);
+  protected readonly pedirAvance = computed(() => this.enDia() && this.quieto());
   /** La caja de portada se ve solo arriba; al empezar a bajar la reemplaza el primer paso (el inicio de sesión). */
   private readonly enPortada = signal(true);
   protected readonly fotograma = computed(() => {
@@ -147,6 +152,12 @@ export class Dia {
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       let pendiente = false;
+      let espera: ReturnType<typeof setTimeout> | undefined;
+      const esperar = () => {
+        clearTimeout(espera);
+        this.quieto.set(false);
+        espera = setTimeout(() => this.quieto.set(true), ESPERA_AVISO_MS);
+      };
       const pedir = () => {
         if (pendiente) return;
         pendiente = true;
@@ -156,9 +167,13 @@ export class Dia {
         });
       };
       addEventListener('scroll', pedir, { passive: true });
+      addEventListener('scroll', esperar, { passive: true });
       addEventListener('resize', pedir);
       this.actualizar();
+      esperar();
       destroy.onDestroy(() => {
+        clearTimeout(espera);
+        removeEventListener('scroll', esperar);
         removeEventListener('scroll', pedir);
         removeEventListener('resize', pedir);
       });
@@ -212,12 +227,10 @@ export class Dia {
     if (l.w !== marco.offsetWidth || l.h !== marco.offsetHeight) this.lente.set({ w: marco.offsetWidth, h: marco.offsetHeight });
   }
 
-  /** Salta al final de la última escena del día (sin recorrer las demás). */
+  /** Salta el día completo: pasa directo a la sección que sigue al recorrido. */
   protected saltarDia() {
     const seccion = this.seccion().nativeElement;
-    const antes = this.altos.slice(0, -1).reduce((a, b) => a + b, 0);
-    const pantallas = ALTO_INTRO + antes + this.altos.at(-1)! * 0.96;
-    const top = scrollY + seccion.getBoundingClientRect().top + pantallas * innerHeight;
+    const top = scrollY + seccion.getBoundingClientRect().bottom;
     scrollTo({ top, behavior: 'instant' });
   }
 

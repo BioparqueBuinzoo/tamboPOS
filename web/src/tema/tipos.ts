@@ -282,6 +282,8 @@ export interface ComandaPapel {
   ronda?: string;
   garzon: string;
   hora: string;
+  /** Estación que la recibe (Pastas, Parrilla, Postres, Armado…). Si falta, la de la pantalla. */
+  estacion?: string;
   items: { cantidad: number; nombre: string; notas?: string[] }[];
 }
 
@@ -508,6 +510,8 @@ export interface Maquina {
     | { tipo: 'cuenta'; cuenta: string; detalle: string; lineas: Linea[] }
     | { tipo: 'cobrando'; cuenta: string; total: number }
     | { tipo: 'aprobado'; cuenta: string; total: number; tarjeta: string; aprobacion: string; boleta: string; pedido?: string;
+        /** Qué imprime la máquina: la boleta (por defecto) o la pre cuenta (Restaurante: la boleta la emite la caja al cerrar la mesa). */
+        documento?: 'boleta' | 'precuenta';
         impresion: 'imprimiendo' | 'impresa'; lineas: Linea[] }
     | { tipo: 'mesas'; zona: string; mesas: { nombre: string; estado: 'libre' | 'ocupada' | 'por-cobrar'; detalle: string; total?: number }[] };
 }

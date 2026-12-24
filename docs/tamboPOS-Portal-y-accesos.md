@@ -64,7 +64,7 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 | 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
 
-Un botón flotante, «Salta el día completo», acompaña todo el recorrido y lleva de un salto a la última escena. Se oculta al llegar a ella.
+Un botón flotante, «Salta el día completo», acompaña todo el recorrido y pasa de un salto a la sección que sigue al día. Si el usuario se queda quieto unos segundos aparece «Desplázate para avanzar el día», con un ratón animado; se esconde al desplazarse.
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 
