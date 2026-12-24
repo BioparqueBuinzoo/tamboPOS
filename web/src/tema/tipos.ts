@@ -70,7 +70,7 @@ export interface Linea {
 }
 
 export type Modal =
-  | { tipo: 'cobro'; medio: 'Efectivo' | 'Getnet' | 'Pago offline'; recibido?: number; comprobante?: string; voucher?: Voucher; estado: 'ingresando' | 'listo' | 'esperando' | 'aprobado' }
+  | { tipo: 'cobro'; medio: 'Efectivo' | 'Getnet' | 'Pago offline' | 'Voucher del garzón'; recibido?: number; comprobante?: string; voucher?: Voucher; estado: 'ingresando' | 'listo' | 'esperando' | 'aprobado' }
   | Resultado
   /** Apertura de caja: el cajero cuenta el efectivo del cajón y declara el fondo. */
   | { tipo: 'apertura'; turno: string; billetes: { valor: number; cantidad?: number }[]; estado: 'contando' | 'lista' }
@@ -151,7 +151,7 @@ export interface Fotograma {
   descuento?: { nombre: string; monto: number };
   /** Colaborador identificado en la venta (beneficio). nombre: «Nombre - Área». */
   colaborador?: { nombre: string; nota: string };
-  guia?: 'buscador' | 'cobrar';
+  guia?: 'buscador' | 'cobrar' | 'descuento';
   aviso?: { tipo: 'aviso' | 'ok' | 'info'; texto: string };
   accion?: string; // texto del botón principal (por defecto «Cobrar»)
   modal?: Modal;
@@ -165,6 +165,8 @@ export interface BloqueInventario {
   cantidad: number;
   pregunta: string;
   movimientos: { motivo: string; cantidad: number }[];
+  /** Pantallas de una solicitud de traspaso (bandeja y detalle), bajo el bloque del artículo. */
+  solicitud: Pantalla[];
 }
 
 export interface BloqueDinero {
@@ -326,7 +328,42 @@ export type VistaGestion =
   | VistaReposicion
   | VistaTablero
   | VistaPuesta
-  | VistaFinanzas;
+  | VistaFinanzas
+  | VistaSolicitudes
+  | VistaSolicitud;
+
+/** Solicitud de traspaso entre bodegas, tal como viene del registro (cantidades y folios como texto). */
+export interface SolicitudTraspaso {
+  folio: string; // «6,629»
+  creada: string; // «2026-12-12 13:27:02»
+  estado: 'ABIERTA' | 'ENVIADA' | 'EN PROCESO' | 'DESPACHADA' | 'RECEPCIONADA';
+  solicita: string;
+  usuarioPide: string;
+  despacha: string;
+  usuarioEntrega: string;
+  despachada: string;
+  compSalida: string;
+  compEntrada: string;
+  carga: string;
+}
+
+/** Bandeja de solicitudes de traspaso: búsqueda y una fila por solicitud. */
+export interface VistaSolicitudes {
+  tipo: 'solicitudes';
+  busqueda: string;
+  filas: SolicitudTraspaso[];
+}
+
+/** Detalle de una solicitud: cabecera, estados, comprobantes y líneas. */
+export interface VistaSolicitud {
+  tipo: 'solicitud';
+  solicitud: SolicitudTraspaso;
+  totalLineas: number;
+  /** Líneas con indicador de diferencia en el despacho y en la recepción. */
+  conDifDespacho: number;
+  conDifRecepcion: number;
+  lineas: { codigo: string; articulo: string; solicitada: string; despachada: string; recepcionada: string; difDespacho: number; difRecepcion: number }[];
+}
 
 /** Movimientos de inventario de una bodega: acciones, lo que está en tránsito y lo reciente. */
 export interface VistaMovimientos {
@@ -469,7 +506,13 @@ export interface Maquina {
   hora: string; // reloj de la barra de estado
   conexion: 'en-linea' | 'sin-conexion';
   vista:
-    | { tipo: 'catalogo'; cuenta: string; grupos: string[]; productos: Producto[]; lineas: Linea[] }
+    | { tipo: 'catalogo'; cuenta: string; grupos: string[]; productos: Producto[]; lineas: Linea[];
+        /** Botón de la barra inferior (por omisión «Ver cuenta ›») y aviso verde sobre ella. */
+        accion?: string; aviso?: string }
+    /** El garzón se identifica con su ID antes de ver sus mesas. */
+    | { tipo: 'identificacion'; digitos: number; largo: number }
+    /** Mesas asignadas al garzón, en lista (sin plano). */
+    | { tipo: 'asignadas'; mesas: { nombre: string; estado: 'libre' | 'ocupada' | 'por-cobrar'; detalle: string; total?: number; seleccionada?: boolean }[] }
     | { tipo: 'cuenta'; cuenta: string; detalle: string; lineas: Linea[] }
     | { tipo: 'cobrando'; cuenta: string; total: number }
     | { tipo: 'aprobado'; cuenta: string; total: number; tarjeta: string; aprobacion: string; boleta: string; pedido?: string;

@@ -136,9 +136,9 @@
               }
             </div>
             @if (f.modo === 'salon') {
-              <div class="secundarias cuatro"><span>Dividir cuenta</span><span>Transferir mesa</span><span>Descuento</span><span>Pago</span></div>
+              <div class="secundarias cuatro"><span>Dividir cuenta</span><span>Transferir mesa</span><span [class.marcado]="f.guia === 'descuento'">Descuento</span><span>Pago</span></div>
             } @else {
-              <div class="secundarias tres"><span>Propina</span><span>Descuento</span><span>Cobrar con QR</span></div>
+              <div class="secundarias tres"><span>Propina</span><span [class.marcado]="f.guia === 'descuento'">Descuento</span><span>Cobrar con QR</span></div>
             }
           </footer>
         </div>
@@ -150,11 +150,12 @@
       <div class="velo" [class.lateral-der]="m.tipo === 'sincronizar' || m.tipo === 'kds'" animate.enter="entra-velo" animate.leave="sale-velo">
         @switch (m.tipo) {
           @case ('cobro') {
-            <div class="dialogo" [class.con-voucher]="m.medio === 'Pago offline' && m.voucher">
-              <header class="d-cabeza"><strong>Pago</strong><span class="cerrar">×</span></header>
+            @let garzon = m.medio === 'Voucher del garzón';
+            <div class="dialogo" [class.con-voucher]="(m.medio === 'Pago offline' || garzon) && m.voucher">
+              <header class="d-cabeza"><strong>{{ garzon ? 'Cerrar ' + f.ticket : 'Pago' }}</strong><span class="cerrar">×</span></header>
               <p class="d-total cifra">{{ total() | dinero }}</p>
               <div class="medios">
-                @for (medio of ['Efectivo', 'Getnet', 'Pago offline']; track medio) {
+                @for (medio of ['Efectivo', 'Getnet', garzon ? 'Voucher del garzón' : 'Pago offline']; track medio) {
                   <span class="medio" [class.activo]="m.medio === medio"
                         [class.inhabilitado]="f.conexion === 'sin-conexion' && medio !== 'Pago offline'">{{ medio }}</span>
                 }
@@ -183,7 +184,7 @@
                     <span class="d-boton">Continuar</span>
                   }
                 }
-                @case ('Pago offline') {
+                @default {
                   @if (m.voucher; as v) {
                     <div class="offline" #offline>
                       <div class="voucher" #voucher>
@@ -202,10 +203,10 @@
                         <p class="v-centro v-tenue">Copia cliente · Ejemplo</p>
                       </div>
                       <div class="offline-form">
-                        <p class="indicacion">Busca en el voucher del terminal el <b>N° de operación</b> y anótalo aquí.</p>
+                        <p class="indicacion">Busca en el voucher {{ garzon ? 'del garzón' : 'del terminal' }} el <b>N° de operación</b> y anótalo aquí.</p>
                         <label class="campo-form destacado"><span>N° de operación del voucher</span><b #campoVoucher>{{ m.comprobante }}</b></label>
-                        <p class="nota">Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.</p>
-                        <span class="d-boton">Guardar venta</span>
+                        <p class="nota">{{ garzon ? 'El garzón cobró en su máquina Getnet. Aquí se cierra la mesa.' : 'Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.' }}</p>
+                        <span class="d-boton">{{ garzon ? 'Cerrar mesa' : 'Guardar venta' }}</span>
                       </div>
                       @if (flecha(); as fl) {
                         <svg class="flecha" [attr.width]="fl.w" [attr.height]="fl.h" [attr.viewBox]="'0 0 ' + fl.w + ' ' + fl.h">
@@ -230,15 +231,17 @@
               <strong class="r-titulo">{{ m.titulo }}</strong>
               <p class="r-numero cifra">{{ m.boleta }}</p>
               <dl class="r-datos">
-                <div><dt>Pedido:</dt><dd class="cifra">{{ m.pedido }}</dd></div>
+                @if (m.pedido) { <div><dt>Pedido:</dt><dd class="cifra">{{ m.pedido }}</dd></div> }
                 <div><dt>Pagado con:</dt><dd>{{ m.pagadoCon }}</dd></div>
                 @if (m.vuelto != null) { <div class="r-vuelto"><dt>Vuelto:</dt><dd class="cifra">{{ m.vuelto | dinero }}</dd></div> }
               </dl>
-              <ul class="r-impresiones">
-                @for (i of m.impresiones; track i.nombre) {
-                  <li [class.completa]="i.hechas === i.total"><span class="r-ok">✓</span>{{ i.nombre }}<b class="cifra">{{ i.hechas }}/{{ i.total }}</b></li>
-                }
-              </ul>
+              @if (m.impresiones.length) {
+                <ul class="r-impresiones">
+                  @for (i of m.impresiones; track i.nombre) {
+                    <li [class.completa]="i.hechas === i.total"><span class="r-ok">✓</span>{{ i.nombre }}<b class="cifra">{{ i.hechas }}/{{ i.total }}</b></li>
+                  }
+                </ul>
+              }
               @if (m.nota) { <p class="r-nota">{{ m.nota }}</p> }
               <span class="d-boton">{{ f.modo === 'meson' ? 'Siguiente pedido' : 'Nueva venta' }}</span>
             </div>

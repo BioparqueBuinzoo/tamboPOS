@@ -79,6 +79,7 @@ h2.grande { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
 .inv-movs li.ver { opacity: 1; transform: none; }
 .inv-movs b { font-weight: 700; color: var(--estado-ok); }
 .inv-movs b.negativo { color: var(--texto); }
+.inv-solicitud { grid-column: 1 / -1; width: 100%; max-width: 1040px; justify-self: center; display: grid; gap: clamp(1.5rem, 4vw, 2.5rem); }
 
 .area-ancha { padding-block: clamp(4rem, 10vh, 7rem); border-top: 1px solid var(--borde-claro); }
 .area-ancha h2 { margin-top: 0.8rem; }

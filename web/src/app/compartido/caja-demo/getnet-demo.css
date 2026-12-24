@@ -15,7 +15,7 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
   padding-bottom: 18px;
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--app-primario) 22%, var(--fondo-oscuro)), var(--fondo-oscuro));
 }
-.maquinas.unica { --pe: 0.7; gap: 64px; padding-bottom: 10px; }
+.maquinas.unica { --pe: 0.66; gap: 64px; padding-bottom: 6px; }
 
 /* ------------------------------------------------------------ Carcasa */
 .equipo { position: relative; width: calc(360px * var(--pe) + 28px); flex: none; }
@@ -80,7 +80,12 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
 .boleta small { display: block; font-size: inherit; color: #5a5a55; }
 .boleta .b-total { font-weight: 700; }
 .boleta .b-pedido { font-size: 9px; margin-top: 2px; }
-.unica .boleta { font-size: 7.5px; }
+.unica .papel { width: 96%; }
+.unica .papel[data-impresion='imprimiendo'] { height: 66px; }
+.unica .papel[data-impresion='impresa'] { height: 118px; }
+.unica .boleta { padding: 9px 12px 0; gap: 3px; font-size: 10px; }
+.unica .boleta strong { font-size: 11px; }
+.unica .boleta .b-pedido { font-size: 13px; }
 @keyframes sale { from { height: 0; } }
 
 /* ----------------------------------------------------------- Pantalla */
@@ -168,6 +173,30 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
 .datos { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .datos span { padding: 9px 11px; border-radius: 12px; text-align: left; background: var(--fondo-blanco); box-shadow: 0 0 0 1px var(--borde-claro); }
 .datos b { font-size: 15px; }
+
+/* Aviso de ronda enviada */
+.g-aviso { flex: none; margin: 0 14px 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700; background: var(--estado-ok-fondo); color: var(--estado-ok); }
+.accion.apagada { opacity: 0.4; }
+
+/* Identificación del garzón */
+.id-icono { width: 68px; height: 68px; border-radius: 20px; display: grid; place-items: center; font-family: var(--fuente-titulo); font-size: 24px; font-weight: 700; background: var(--app-seleccion); color: var(--app-primario); margin-bottom: 4px; }
+.id-campo { display: flex; gap: 12px; margin: 10px 0 6px; }
+.id-campo i { width: 44px; height: 52px; border-radius: 12px; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1.5px var(--borde-claro); display: grid; place-items: center; }
+.id-campo i.lleno { box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.id-campo i.lleno::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--texto); }
+.teclado { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+.teclado span { height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; font-weight: 600; background: var(--fondo-blanco); box-shadow: 0 0 0 1px var(--borde-claro); }
+.teclado span.vacia { visibility: hidden; }
+
+/* Mis mesas: lista, sin plano */
+.lista-mesas { display: flex; flex-direction: column; gap: 9px; }
+.lista-mesas li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 13px; background: var(--fondo-blanco); box-shadow: 0 0 0 1px var(--borde-claro); }
+.lista-mesas li strong { display: block; font-size: 16px; }
+.lista-mesas li b { font-size: 15px; }
+.lista-mesas li em { font-style: normal; font-size: 14px; font-weight: 700; color: var(--app-primario); }
+.lista-mesas li[data-estado='ocupada'] { background: var(--app-seleccion); }
+.lista-mesas li[data-estado='por-cobrar'] { background: var(--estado-aviso-fondo); }
+.lista-mesas li.elegida { box-shadow: 0 0 0 2px var(--app-primario); }
 
 /* Mesas (Restaurante) */
 .mesas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }

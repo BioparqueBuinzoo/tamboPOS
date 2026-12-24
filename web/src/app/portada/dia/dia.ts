@@ -45,6 +45,7 @@ const ZONAS: Record<string, Zona> = {
   efectivo: { x: 290, y: 30, w: 460, h: 600 },
   bodega: { x: 190, y: 20, w: 660, h: 620 },
   getnet: { x: 170, y: 0, w: 700, h: ALTO_LIENZO },
+  boleta: { x: 60, y: 0, w: 560, h: 520 },
 };
 
 /** Elige a qué parte de la pantalla mirar según lo que pasa en el paso. */
@@ -52,7 +53,11 @@ function zona(p: Pantalla): Zona {
   // Bodega con un diálogo encima: se acerca al diálogo.
   if ('tipo' in p && p.tipo === 'gestion' && p.dialogo) return ZONAS['bodega']!;
   // Una máquina Getnet con su flujo al lado: se acerca a ambos.
-  if ('tipo' in p && p.tipo === 'getnet' && p.maquinas.length === 1) return ZONAS['getnet']!;
+  if ('tipo' in p && p.tipo === 'getnet' && p.maquinas.length === 1) {
+    // Con la boleta ya impresa, un acercamiento sutil a la boleta.
+    const v = p.maquinas[0]!.vista;
+    return v.tipo === 'aprobado' && v.impresion === 'impresa' ? ZONAS['boleta']! : ZONAS['getnet']!;
+  }
   // Login, plano del salón y demás pantallas completas: se ven enteras.
   if (!('modo' in p)) return ZONAS['todo']!;
   const f = p;

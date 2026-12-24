@@ -51,16 +51,16 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 |---|---|---|
 | 1 · Apertura | El cajero reconoce local, turno y caja disponible, y declara el efectivo con que abre. | [Venta guiada](UX-UI.md#venta) |
 | 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. | [Venta guiada y pago](UX-UI.md#venta) |
-| 3 · Despacho | Bodega central prepara un traspaso y lo deja en tránsito. | [Recepción y despacho](UX-UI.md#bodega) |
-| 4 · Recepción | Retail cuenta lo que llegó y la diferencia abre una incidencia. | [Conteo de un traspaso](UX-UI.md#recepcion) |
-| 5 · Corte de internet | La caja indica folios y operaciones guardadas. | [Pérdida de internet](UX-UI.md#red) |
-| 6 · Reconexión | El contador disminuye con cada envío confirmado. | [Recuperación de la conexión](UX-UI.md#reconexion) |
-| 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. | [Devoluciones](UX-UI.md#devoluciones) |
-| 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
-| 9 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema. | [Getnet y cocina](Getnet-y-cocina.md) |
-| 10 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
-| 11 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
-| 12 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
+| 3 · Corte de internet | La caja indica folios y operaciones guardadas. | [Pérdida de internet](UX-UI.md#red) |
+| 4 · Reconexión | El contador disminuye con cada envío confirmado. | [Recuperación de la conexión](UX-UI.md#reconexion) |
+| 5 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. | [Devoluciones](UX-UI.md#devoluciones) |
+| 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. | Venta registrada y pantalla de AABB |
+| 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. | [Getnet y cocina](Getnet-y-cocina.md) |
+| 8 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
+| 9 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. | [Getnet y cocina](Getnet-y-cocina.md) |
+| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa. | Pantallas propias de Restaurante |
+| 11 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
+| 12 · Retiros de efectivo | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
 | 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
 

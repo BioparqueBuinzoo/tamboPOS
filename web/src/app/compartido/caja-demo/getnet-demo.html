@@ -26,10 +26,10 @@
             <header class="g-cabeza">
               <div class="g-titulo">
                 <strong>{{ m.local }}</strong>
-                <small>{{ m.equipo }}{{ v.tipo !== 'mesas' ? ' · ' + v.cuenta : '' }}</small>
+                <small>{{ m.equipo }}{{ cuenta(v) ? ' · ' + cuenta(v) : '' }}</small>
               </div>
               <span class="pildora" [attr.data-estado]="m.conexion"><b class="punto"></b>{{ m.conexion === 'en-linea' ? 'En línea' : 'Sin internet' }}</span>
-              <b class="avatar">{{ iniciales(m.operador) }}</b>
+              @if (v.tipo !== 'identificacion') { <b class="avatar">{{ iniciales(m.operador) }}</b> }
             </header>
 
             @switch (v.tipo) {
@@ -53,9 +53,45 @@
                     }
                   </div>
                 </main>
+                @if (v.aviso) { <p class="g-aviso">✓ {{ v.aviso }}</p> }
                 <footer class="g-barra">
                   <span><small>{{ v.cuenta }} · {{ piezas(v.lineas) }} {{ piezas(v.lineas) === 1 ? 'producto' : 'productos' }}</small><b>{{ total(v.lineas) | dinero }}</b></span>
-                  <span class="accion">Ver cuenta ›</span>
+                  <span class="accion">{{ v.accion ?? 'Ver cuenta ›' }}</span>
+                </footer>
+              }
+
+              @case ('identificacion') {
+                <main class="g-cuerpo centrado">
+                  <span class="id-icono">ID</span>
+                  <strong class="espera">Identifíquese con su ID</strong>
+                  <small>Ingresa tu ID para ver tus mesas.</small>
+                  <div class="id-campo">
+                    @for (i of rango(v.largo); track i) { <i [class.lleno]="i < v.digitos"></i> }
+                  </div>
+                  <div class="teclado">
+                    @for (t of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '']; track $index) { <span [class.vacia]="!t">{{ t }}</span> }
+                  </div>
+                </main>
+                <footer class="g-acciones">
+                  <span class="accion ancha" [class.apagada]="v.digitos < v.largo">Ingresar</span>
+                </footer>
+              }
+
+              @case ('asignadas') {
+                <main class="g-cuerpo">
+                  <p class="c-cab"><strong>Mis mesas</strong><small>{{ m.operador }}</small></p>
+                  <ul class="lista-mesas">
+                    @for (x of v.mesas; track x.nombre) {
+                      <li [attr.data-estado]="x.estado" [class.elegida]="x.seleccionada">
+                        <span><strong>{{ x.nombre }}</strong><small>{{ x.detalle }}</small></span>
+                        @if (x.total) { <b>{{ x.total | dinero }}</b> } @else { <em>Abrir ›</em> }
+                      </li>
+                    }
+                  </ul>
+                </main>
+                <footer class="g-barra">
+                  <span><small>Mesas asignadas</small><b class="chico">{{ v.mesas.length }}</b></span>
+                  <span class="accion">Abrir mesa</span>
                 </footer>
               }
 

@@ -1,0 +1,22 @@
+/* Solicitudes de traspaso: bandeja y detalle de una solicitud. */
+.sol-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sol-buscar { display: flex; align-items: baseline; gap: 10px; height: 36px; padding: 0 12px; border-radius: 10px; margin-right: 6px; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.sol-buscar small { display: inline; align-self: center; }
+.sol-buscar b { align-self: center; font-size: 14px; }
+.sol-tabla { font-size: 11.5px; }
+.sol-tabla th { padding: 7px 8px; font-size: 9.5px; }
+.sol-tabla td { padding: 7px 8px; line-height: 1.25; }
+
+.sol-estados { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sol-estados li { flex: 1; position: relative; padding: 7px 10px; border-radius: 9px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-align: center; color: var(--texto-suave); background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.sol-estados li.hecho { color: var(--estado-ok); background: var(--estado-ok-fondo); box-shadow: none; }
+.sol-estados li.actual { color: var(--texto-sobre-app-primario); background: var(--app-primario); }
+.sol-datos { display: grid; grid-template-columns: 1.2fr 1.2fr 1.1fr 0.8fr; gap: 10px; }
+.sol-datos .panel { padding: 10px 12px; gap: 4px; }
+.sol-datos strong { font-size: 12.5px; }
+.sol-comp { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
+.sol-comp span { color: var(--texto-suave); }
+.sol-resumen { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; }
+.sol-dif { display: inline-grid; place-items: center; min-width: 22px; height: 20px; border-radius: 99px; font-size: 11px; font-weight: 700; color: var(--texto-suave); background: var(--fondo-claro); }
+.sol-dif.si { color: var(--estado-aviso); background: var(--estado-aviso-fondo); }
+.sol-tabla td.cifra { white-space: nowrap; }

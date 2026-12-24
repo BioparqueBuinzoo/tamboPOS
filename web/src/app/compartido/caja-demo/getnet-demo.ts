@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { cliente } from '../../../tema/activo';
-import type { Linea, MaquinaGetnet } from '../../../tema/tipos';
+import type { Linea, Maquina, MaquinaGetnet } from '../../../tema/tipos';
 import { DineroPipe, iniciales } from '../formato';
 
 /**
@@ -18,6 +18,15 @@ export class GetnetDemo {
   readonly datos = input.required<MaquinaGetnet>();
   protected readonly iniciales = iniciales;
   protected readonly unica = computed(() => this.datos().maquinas.length === 1);
+
+  /** Cuenta o mesa que se lee en el encabezado (si la vista tiene una). */
+  protected cuenta(v: Maquina['vista']) {
+    return 'cuenta' in v ? v.cuenta : '';
+  }
+
+  protected rango(n: number) {
+    return Array.from({ length: n }, (_, i) => i);
+  }
 
   protected total(lineas: Linea[]) {
     return lineas.reduce((s, l) => s + l.cantidad * l.precio, 0);

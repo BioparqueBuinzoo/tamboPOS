@@ -10,7 +10,7 @@ import { DineroPipe } from '../formato';
   selector: 'app-gestion-vista',
   imports: [DineroPipe],
   templateUrl: './gestion-vista.html',
-  styleUrls: ['./gestion-vista.css', './tablero.css'],
+  styleUrls: ['./gestion-vista.css', './tablero.css', './solicitud.css'],
 })
 export class GestionVista {
   readonly vista = input.required<VistaGestion>();
@@ -23,6 +23,9 @@ export class GestionVista {
     const esperado = v.fondo + v.ventasEfectivo.monto - salidas;
     return { esperado, diferencia: v.contado - esperado };
   });
+
+  /** Estados de una solicitud de traspaso, en orden. */
+  protected readonly estadosTraspaso = ['ABIERTA', 'ENVIADA', 'EN PROCESO', 'DESPACHADA', 'RECEPCIONADA'] as const;
 
   protected abs(n: number) {
     return Math.abs(n);

@@ -40,6 +40,9 @@
           }
         </ul>
       </div>
+      <div class="inv-solicitud" data-aparece>
+        @for (p of c.inventario.solicitud; track $index) { <app-caja-demo [pantalla]="p" /> }
+      </div>
     </section>
 
     <!-- Dinero -->

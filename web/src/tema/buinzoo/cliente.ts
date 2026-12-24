@@ -7,7 +7,7 @@
  * Para otra empresa: copiar esta carpeta y reemplazar este archivo (ver docs/Tema-y-marca.md).
  */
 import type {
-  ComandaPapel, Cliente, ConteoTraspaso, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, Telefono, Traspaso, VistaFinanzas,
+  ComandaPapel, Cliente, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, SolicitudTraspaso, Telefono, VistaFinanzas, VistaSolicitud,
 } from '../tipos';
 
 /* ------------------------------------------------- Catálogos de ejemplo */
@@ -235,18 +235,6 @@ const bodegaCentral: Gestion = {
     ],
   },
 };
-const lineaPeluches = { nombre: 'Peluche jaguar', codigo: 'PJ-0112', hay: 148, cantidad: 24 };
-const lineaPoleras = { nombre: 'Polera del parque · Talla M', codigo: 'PP-0207-M', hay: 60, cantidad: 12 };
-const traspaso = (lineas: Traspaso['lineas'], estado: Traspaso['estado']): Traspaso => ({
-  tipo: 'traspaso', origen: 'Bodega central', destino: 'Retail', estado, lineas,
-  sugeridos: [
-    { nombre: 'Peluche jaguar', agregado: true },
-    { nombre: 'Polera del parque', agregado: lineas.length > 1 },
-    { nombre: 'Gorro safari', agregado: false },
-    { nombre: 'Botella reutilizable', agregado: false },
-  ],
-});
-
 /* En Retail: el traspaso llega y se cuenta. */
 const bodegaRetail: Gestion = {
   ...bodegaCentral, area: 'Retail', subtitulo: 'Retail · Lo que llega y lo que sale',
@@ -261,13 +249,6 @@ const bodegaRetail: Gestion = {
     ],
   },
 };
-const conteo = (polera: number | undefined, estado: ConteoTraspaso['estado']): ConteoTraspaso => ({
-  tipo: 'conteo', origen: 'Bodega central', documento: 'Traslado T-0318', estado,
-  lineas: [
-    { nombre: 'Peluche jaguar', codigo: 'PJ-0112', despachado: 24, contado: 24 },
-    { nombre: 'Polera del parque · Talla M', codigo: 'PP-0207-M', despachado: 12, contado: polera },
-  ],
-});
 
 /* Devolución de una venta de ayer, pagada con tarjeta: el reembolso es un reverso. */
 const devolucion = (estado: 'eligiendo' | 'autorizando' | 'nota'): Modal => ({
@@ -286,7 +267,7 @@ const devolucion = (estado: 'eligiendo' | 'autorizando' | 'nota'): Modal => ({
 /* Retiro de efectivo a la caja fuerte (no muestra saldo de la caja). */
 const retiro = (registrado: boolean): Modal => ({
   tipo: 'efectivo', sentido: 'Retiro', monto: 40000,
-  motivos: ['Retiro a caja fuerte', 'Pago a proveedor', 'Compra para el local'], motivo: 'Retiro a caja fuerte',
+  motivos: ['Retiro a caja fuerte'], motivo: 'Retiro a caja fuerte',
   ruta: 'Caja 1 → Caja fuerte de Retail', responsable: 'Camila Rojas', registrado,
   registro: registrado ? [ { hora: '17:30', motivo: 'Retiro a caja fuerte', monto: -40000 } ] : [],
 });
@@ -463,6 +444,34 @@ const telefonosGestion: Telefono[] = [
       { nombre: 'Polera del parque · Talla M', despachado: 12, contado: 10 } ] } },
 ];
 
+/* Restaurante: el garzón toma el pedido en la máquina Getnet. */
+const getnetGarzon = { local: 'Restaurante', equipo: 'Getnet 1', operador: 'Diego Muñoz', conexion: 'en-linea' as const };
+const rondaMesaDoce = [
+  { nombre: 'Pollo grillado', cantidad: 2, precio: 11900 },
+  { nombre: 'Limonada menta', cantidad: 2, precio: 3900 },
+];
+const garzonEnGetnet = (vista: Maquina['vista'], hora: string): MaquinaGetnet => ({ tipo: 'getnet', maquinas: [{ ...getnetGarzon, hora, vista }] });
+const mesasDeDiego: Extract<Maquina['vista'], { tipo: 'asignadas' }>['mesas'] = [
+  { nombre: 'Mesa 3', estado: 'ocupada', detalle: '2 personas · Ronda 1', total: 30700 },
+  { nombre: 'Mesa 7', estado: 'ocupada', detalle: '2 personas · Ronda 2 en cocina', total: 49400 },
+  { nombre: 'Mesa 10', estado: 'ocupada', detalle: '2 personas · Ronda 2', total: 43600 },
+  { nombre: 'Mesa 12', estado: 'libre', detalle: 'Libre · 4 puestos', seleccionada: true },
+];
+
+/* El cajero cierra la mesa con el voucher del cobro del garzón. */
+const voucherGarzon = {
+  titulo: 'Comprobante de venta',
+  comercio: 'Restaurante',
+  terminal: 'Getnet 1',
+  fecha: '24/12/26 15:04',
+  tarjeta: 'Crédito ****2231',
+  autorizacion: '208417',
+};
+const cajaCierreMesa: Fotograma = {
+  ...cajaSalon, operador: 'Isidora León', ticket: 'Mesa 7', ticketDetalle: 'Garzón Diego · 2 personas',
+  lineas: [...rondaUno, ...rondaDos.map((l) => ({ ...l, estado: 'enviada' as const }))],
+};
+
 /* App de tamboPOS en la máquina Getnet (App to App). */
 const combo = { nombre: 'Combo hamburguesa', detalle: 'Bebida 500 ml', cantidad: 1, precio: 8900 };
 const papas = { nombre: 'Papas fritas', cantidad: 1, precio: 3500 };
@@ -508,6 +517,43 @@ const getnetSalonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
   { ...getnetSalon, hora: '14:07', vista: { tipo: 'aprobado', cuenta: 'Mesa 7', total: 49400, tarjeta: '2231', aprobacion: '208417',
     boleta: 'Boleta 000320', impresion: 'impresa', lineas: mesaSiete } },
 ] };
+
+/* Inventario: solicitud de traspaso 6629 de Karibu, con los datos del registro. */
+const solicitud6629: SolicitudTraspaso = {
+  folio: '6,629', creada: '2026-12-12 13:27:02', estado: 'RECEPCIONADA',
+  solicita: 'RESTAURANT KARIBU', usuarioPide: '190',
+  despacha: 'BODEGA CENTRAL KARIBU', usuarioEntrega: '162', despachada: '2026-12-12 13:54:29',
+  compSalida: '0000000000463', compEntrada: '0000000000434', carga: '2026-12-15 11:07:21',
+};
+const lineas6629: VistaSolicitud['lineas'] = [
+  { codigo: 'ABA-SAL-013', articulo: 'MAYONESA REAL KRAFT 48OZ 1.26KG', solicitada: '6', despachada: '7.56', recepcionada: '7.56', difDespacho: 1, difRecepcion: 0 },
+  { codigo: 'ABA-CON-025', articulo: 'PALMITOS EN CONSERVA', solicitada: '3', despachada: '3.2', recepcionada: '3.2', difDespacho: 1, difRecepcion: 0 },
+  { codigo: 'LAC-LEC-005', articulo: 'LECHE EVAPORADA', solicitada: '4', despachada: '4', recepcionada: '4', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'ABA-ENC-003', articulo: 'PEPINO DULCE CORTE AMERICANO', solicitada: '3', despachada: '3', recepcionada: '3', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'ABA-ACE-001', articulo: 'ACEITE VEGETAL MARAVILLA', solicitada: '12', despachada: '12', recepcionada: '12', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'PRO-ART-ASE-001', articulo: 'TOALLA PAPEL CLASICA 23,5G FIBRA LARGA 2X250', solicitada: '12', despachada: '12', recepcionada: '12', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'UTE-UTE-ASE-003', articulo: 'PAÑOS DE COCINA MICROFIBRA - KARIBU', solicitada: '10', despachada: '10', recepcionada: '10', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'PRO-ART-ASE-002', articulo: 'TRAPERO MICROFIBRA 50x70cm PREMIUM CON OJAL', solicitada: '10', despachada: '10', recepcionada: '10', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'EQU-PRO-COR-002', articulo: 'GUANTES VINILO L (KARIBU)', solicitada: '1', despachada: '1', recepcionada: '1', difDespacho: 0, difRecepcion: 0 },
+];
+const menuTraspasos: Gestion['menu'] = [
+  { grupo: 'Inventario', items: [
+    { texto: 'Movimientos de bodega', ico: 'camion' }, { texto: 'Productos', ico: 'caja2' }, { texto: 'Kardex', ico: 'lista' } ] },
+];
+const bodegaKaribu: Omit<Gestion, 'vista'> = {
+  tipo: 'gestion', area: 'Bodega central Karibu', menu: menuTraspasos, activo: 'Movimientos de bodega',
+  titulo: 'Movimientos de bodega', subtitulo: 'Solicitudes de traspaso',
+  operador: { nombre: 'Usuario 162', rol: 'Bodega' },
+};
+const bandeja6629: Gestion = {
+  ...bodegaKaribu, acciones: ['Escanear solicitud', 'Exportar movimientos', 'Nueva solicitud'],
+  vista: { tipo: 'solicitudes', busqueda: '6629', filas: [solicitud6629] },
+};
+const detalle6629: Gestion = {
+  ...bodegaKaribu, titulo: 'Solicitud ' + solicitud6629.folio, subtitulo: solicitud6629.despacha + ' → ' + solicitud6629.solicita,
+  acciones: ['Exportar movimientos'],
+  vista: { tipo: 'solicitud', solicitud: solicitud6629, totalLineas: 42, conDifDespacho: 19, conDifRecepcion: 0, lineas: lineas6629 },
+};
 
 /* ------------------------------------------------------------- Cliente */
 
@@ -590,26 +636,6 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '09:30', horaFin: '09:34', lugar: 'Bodega central',
-        titulo: 'La bodega despacha y lo enviado queda en camino.',
-        texto: 'La mercadería sale de la bodega al despachar, pero no entra a Retail hasta que alguien de allá la cuente.',
-        pasos: [
-          { ...bodegaCentral, dialogo: traspaso([lineaPeluches], 'preparando') },
-          { ...bodegaCentral, dialogo: traspaso([lineaPeluches, lineaPoleras], 'preparando') },
-          { ...bodegaCentral, dialogo: traspaso([lineaPeluches, lineaPoleras], 'despachado') },
-        ],
-      },
-      {
-        hora: '10:15', horaFin: '10:19', lugar: 'Retail',
-        titulo: 'En Retail cuentan lo que llegó.',
-        texto: 'Lo contado entra al inventario. Si falta algo, se abre una incidencia y la diferencia queda a la vista hasta que alguien la explique.',
-        pasos: [
-          { ...bodegaRetail, dialogo: conteo(undefined, 'contando') },
-          { ...bodegaRetail, dialogo: conteo(10, 'contando') },
-          { ...bodegaRetail, dialogo: conteo(10, 'declarado') },
-        ],
-      },
-      {
         hora: '11:42', horaFin: '11:50', lugar: 'Retail',
         titulo: 'Se corta internet y la fila sigue avanzando.',
         texto: 'La caja guarda cada venta en el equipo. Emite boletas y cobra con Pago offline: el cajero anota el número de operación del voucher.',
@@ -686,12 +712,34 @@ export const cliente: Cliente = {
         ],
       },
       {
+        hora: '14:05', horaFin: '14:09', lugar: 'Restaurante',
+        titulo: 'El garzón también toma el pedido en la máquina Getnet.',
+        texto: 'Se identifica con su ID, ve sus mesas asignadas, abre una mesa y envía la ronda a cocina.',
+        pasos: [
+          garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '14:05'),
+          garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '14:06'),
+          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda' }, '14:08'),
+          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda',
+            aviso: 'Ronda 1 enviada · comandas a cocina y barra' }, '14:09'),
+        ],
+      },
+      {
+        hora: '15:10', horaFin: '15:12', lugar: 'Restaurante',
+        titulo: 'El cajero cierra la mesa con el voucher del garzón.',
+        texto: 'El garzón cobró en su máquina Getnet y entrega el voucher. El cajero anota el N° de operación y cierra la mesa.',
+        pasos: [
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', comprobante: '000187', estado: 'listo', voucher: voucherGarzon } },
+          { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa cerrada', boleta: 'Mesa 7', pedido: '',
+            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [] } },
+        ],
+      },
+      {
         hora: '16:10', horaFin: '16:12', lugar: 'Retail',
         titulo: 'El beneficio se reserva antes de cobrar.',
         texto: 'La caja aplica el descuento del colaborador y cobra solo el neto. Un pago dudoso se recupera sin descontar dos veces.',
         pasos: [
-          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche] },
-          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], ticketDetalle: 'Colaborador identificado',
+          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], guia: 'descuento' },
+          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], ticketDetalle: 'Colaborador identificado', guia: 'descuento',
             colaborador: { nombre: colaborador, nota: 'Beneficio disponible · 20 % de descuento' } },
           { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], ticketDetalle: 'Colaborador identificado',
             colaborador: { nombre: colaborador, nota: 'Beneficio reservado · Quedan 3 usos este mes' },
@@ -700,7 +748,7 @@ export const cliente: Cliente = {
       },
       {
         hora: '17:30', horaFin: '17:31', lugar: 'Retail',
-        titulo: 'El efectivo que sobra va a la caja fuerte.',
+        titulo: 'Retiros de efectivo.',
         texto: 'Cada retiro queda con monto, motivo, destino y responsable. La caja nunca muestra cuánto debería haber.',
         pasos: [
           { ...cajaTienda, modal: retiro(false) },
@@ -735,6 +783,7 @@ export const cliente: Cliente = {
       articulo: 'Peluche jaguar · Retail',
       cantidad: 47,
       pregunta: '¿Por qué hay 47?',
+      solicitud: [bandeja6629, detalle6629],
       movimientos: [
         { motivo: 'Traspaso desde Bodega central', cantidad: 60 },
         { motivo: 'Ventas del día', cantidad: -11 },

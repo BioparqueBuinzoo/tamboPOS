@@ -83,3 +83,8 @@
 /* Hijos que ocupan el lienzo */
 .gestion-cuerpo { flex: 1; min-height: 0; display: block; }
 .movil { flex: 1; display: block; }
+
+/* Marca sutil sobre «Descuento»: desde ahí se usa el beneficio. */
+.secundarias span.marcado { position: relative; color: var(--app-primario); background: var(--app-seleccion); box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.secundarias span.marcado::after { content: ''; position: absolute; inset: -4px; border-radius: 12px; box-shadow: 0 0 0 2px color-mix(in oklab, var(--app-primario) 35%, transparent); animation: marca 1.8s ease-in-out infinite; }
+@keyframes marca { 50% { opacity: 0.2; } }
