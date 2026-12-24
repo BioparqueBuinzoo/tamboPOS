@@ -77,10 +77,9 @@ export type Modal =
   | { tipo: 'sincronizar'; pendientes: number; total: number }
   | { tipo: 'kds'; estacion: string; pedidos: { titulo: string; detalle: string[]; estado: 'Confirmado' | 'En preparación' | 'Preparado'; minutos: number }[] }
   /** Cierre ciego. confirmar: pide confirmar lo contado antes de enviarlo (no se puede cambiar después). */
-  | { tipo: 'cierre'; contado?: number; externos: { medio: string; monto: number }[]; confirmar?: boolean; enviado: boolean }
+  | { tipo: 'cierre'; contado?: number; confirmar?: boolean; enviado: boolean }
   | Devolucion
-  | MovimientoEfectivo
-  | VentaPorPeso;
+  | MovimientoEfectivo;
 
 /**
  * Devolución de una venta anterior. Siempre pide permiso de Supervisor y genera una nota de crédito
@@ -109,17 +108,10 @@ export interface MovimientoEfectivo {
   ruta: string; // «Caja 1 → Caja fuerte de Retail»
   responsable: string;
   registrado: boolean;
+  /** Retiro: usuario y clave del Supervisor y del cajero que trabaja en la caja. */
+  autorizacion?: { supervisor: string; cajero: string; estado: 'pendiente' | 'pidiendo' | 'autorizado' };
   /** Movimientos de este turno (solo este turno). */
   registro: { hora: string; motivo: string; monto: number }[];
-}
-
-/** Producto que se vende por peso: la balanza entrega la lectura y la caja calcula el importe. */
-export interface VentaPorPeso {
-  tipo: 'peso';
-  producto: string;
-  precioKg: number;
-  kilos: number;
-  estable: boolean;
 }
 
 /** Estado de una píldora del encabezado. alerta: muestra un signo de exclamación en vez del punto. */
@@ -165,7 +157,7 @@ export interface BloqueInventario {
   cantidad: number;
   pregunta: string;
   movimientos: { motivo: string; cantidad: number }[];
-  /** Pantallas de una solicitud de traspaso (bandeja y detalle), bajo el bloque del artículo. */
+  /** Pasos de una solicitud de traspaso: bandeja, fila que se abre y detalle. Se muestran en una sola maqueta. */
   solicitud: Pantalla[];
 }
 
@@ -347,22 +339,22 @@ export interface SolicitudTraspaso {
   carga: string;
 }
 
-/** Bandeja de solicitudes de traspaso: búsqueda y una fila por solicitud. */
+/** Bandeja de solicitudes de traspaso: una fila por solicitud. abriendo: folio de la fila que se está abriendo. */
 export interface VistaSolicitudes {
   tipo: 'solicitudes';
-  busqueda: string;
   filas: SolicitudTraspaso[];
+  abriendo?: string;
 }
 
-/** Detalle de una solicitud: cabecera, estados, comprobantes y líneas. */
+/** Detalle de una solicitud: bodegas, observaciones, log de eventos y líneas. */
 export interface VistaSolicitud {
   tipo: 'solicitud';
   solicitud: SolicitudTraspaso;
+  observaciones: string;
+  /** Un evento por estado. Sin fecha ni usuario cuando el registro no los trae. */
+  eventos: { estado: SolicitudTraspaso['estado']; fecha?: string; usuario?: string }[];
   totalLineas: number;
-  /** Líneas con indicador de diferencia en el despacho y en la recepción. */
-  conDifDespacho: number;
-  conDifRecepcion: number;
-  lineas: { codigo: string; articulo: string; solicitada: string; despachada: string; recepcionada: string; difDespacho: number; difRecepcion: number }[];
+  lineas: { codigo: string; articulo: string; categoria: string; um: string; solicitada: string; despachada: string; recepcionada: string }[];
 }
 
 /** Movimientos de inventario de una bodega: acciones, lo que está en tránsito y lo reciente. */
@@ -481,7 +473,7 @@ export interface Telefono {
     | { tipo: 'carro'; lineas: Linea[] }
     | { tipo: 'pago'; total: number; recibido: number }
     | { tipo: 'estado'; ultimoEnvio: string; ventas: { boleta: string; hora: string; monto: number; estado: 'En cola' | 'Enviando' | 'Confirmada' }[] }
-    | { tipo: 'autorizacion'; descuento: string; sobre: number; pide: string; quedan: string; ventaHoy: string }
+    | { tipo: 'autorizacion'; accion: string; filas: { etiqueta: string; valor: string }[]; nota: string; quedan: string; ventaHoy: string }
     | { tipo: 'tablero'; ventaHoy: string; cambio: string; locales: { nombre: string; valor: number; texto: string }[]; reponer: { nombre: string; hay: number; reponer: number }[] }
     | { tipo: 'conteo'; origen: string; lineas: { nombre: string; despachado: number; contado: number }[] };
 }

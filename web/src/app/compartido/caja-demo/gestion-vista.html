@@ -251,63 +251,89 @@
   @case ('solicitudes') {
     <div class="cuerpo">
       <div class="sol-barra">
-        <span class="sol-buscar"><small>ID de solicitud</small><b class="cifra">{{ v.busqueda }}</b></span>
-        @for (e of ['Todos los estados', 'ENVIADA', 'EN PROCESO', 'DESPACHADA', 'RECEPCIONADA']; track e; let i = $index) {
+        <span class="sol-mostrar">Mostrar <b>10</b> registros</span>
+        @for (e of ['Todos', 'ABIERTA', 'ENVIADA', 'EN PROCESO', 'DESPACHADA', 'RECEPCIONADA']; track e; let i = $index) {
           <span class="chip" [class.activo]="i === 0">{{ e }}</span>
         }
+        <span class="sol-buscar">Buscar <i></i></span>
       </div>
       <table class="tabla sol-tabla">
-        <thead><tr><th>ID</th><th>Fecha</th><th>Hora</th><th>Solicita</th><th>Usuario</th><th>Despacha</th><th>Entrega</th><th>Comp. salida</th><th>Comp. entrada</th><th>Estado</th></tr></thead>
+        <thead><tr><th>ID</th><th>Fecha</th><th>Solicita</th><th>Usuario</th><th>Despacha</th><th>Entrega</th><th>Comp. salida</th><th>Comp. entrada</th><th>Estado</th></tr></thead>
         <tbody>
           @for (f of v.filas; track f.folio) {
-            <tr>
+            <tr [class.abriendo]="f.folio === v.abriendo">
               <td class="cifra"><b>{{ f.folio }}</b></td>
-              <td class="cifra">{{ f.creada.split(' ')[0] }}</td><td class="cifra">{{ f.creada.split(' ')[1] }}</td>
+              <td class="cifra">{{ f.creada.split(' ')[0] }}<small>{{ f.creada.split(' ')[1] }}</small></td>
               <td>{{ f.solicita }}</td><td class="cifra">{{ f.usuarioPide }}</td>
               <td>{{ f.despacha }}</td><td class="cifra">{{ f.usuarioEntrega }}</td>
               <td class="cifra tenue">{{ f.compSalida }}</td><td class="cifra tenue">{{ f.compEntrada }}</td>
-              <td><span class="etiqueta" [class.ok]="f.estado === 'RECEPCIONADA'">{{ f.estado }}</span></td>
+              <td>
+                <span class="etiqueta" [attr.data-estado]="f.estado">{{ f.estado }}</span>
+                @if (f.folio === v.abriendo) { <span class="puntero" aria-hidden="true"></span> }
+              </td>
             </tr>
           }
         </tbody>
       </table>
-      <p class="nota">{{ v.filas.length }} de {{ v.filas.length }} {{ v.filas.length === 1 ? 'solicitud' : 'solicitudes' }} · 10 filas por página</p>
+      <div class="sol-pie">
+        <span class="nota">Mostrando registros del 1 al {{ v.filas.length }}</span>
+        <span class="paginas"><span>Anterior</span><b>1</b><span>2</span><span>3</span><span>Siguiente</span></span>
+      </div>
     </div>
   }
 
   @case ('solicitud') {
     @let s = v.solicitud;
-    <div class="cuerpo">
-      <ol class="sol-estados">
-        @for (e of estadosTraspaso; track e) {
-          <li [class.hecho]="estadosTraspaso.indexOf(e) <= estadosTraspaso.indexOf(s.estado)" [class.actual]="e === s.estado">{{ e }}</li>
-        }
-      </ol>
-      <div class="sol-datos">
-        <div class="panel"><p class="rotulo">Solicita</p><strong>{{ s.solicita }}</strong><small>Usuario {{ s.usuarioPide }} · {{ s.creada }}</small></div>
-        <div class="panel"><p class="rotulo">Despacha</p><strong>{{ s.despacha }}</strong><small>Usuario {{ s.usuarioEntrega }} · {{ s.despachada }}</small></div>
-        <div class="panel"><p class="rotulo">Comprobantes</p><p class="sol-comp"><span>Salida</span><b class="cifra">{{ s.compSalida }}</b></p><p class="sol-comp"><span>Entrada</span><b class="cifra">{{ s.compEntrada }}</b></p></div>
-        <div class="panel"><p class="rotulo">Carga</p><strong class="cifra">{{ s.carga }}</strong></div>
+    <div class="cuerpo sol-detalle" animate.enter="sol-entra">
+      <div class="sol-cab">
+        <strong class="sol-titulo">Solicitud <b class="cifra">{{ s.folio.replace(',', '') }}</b></strong>
+        <span class="sol-estado">{{ s.estado }}</span>
+        <span class="sol-comp">Comp. Salida: <b class="cifra">{{ s.compSalida }}</b></span>
+        <span class="sol-comp">Comp. Entrada: <b class="cifra">{{ s.compEntrada }}</b></span>
+        <span class="sol-botones"><span class="boton acento">Exportar</span><span class="boton">Imprimir</span><span class="boton">← Volver</span></span>
       </div>
-      <p class="sol-resumen">
-        <span>{{ v.totalLineas }} líneas</span>
-        <span class="etiqueta aviso">{{ v.conDifDespacho }} con diferencia de despacho</span>
-        <span class="etiqueta ok">{{ v.conDifRecepcion }} con diferencia de recepción</span>
-      </p>
-      <table class="tabla sol-tabla">
-        <thead><tr><th>Código</th><th>Artículo</th><th>Solicitado</th><th>Despachado</th><th>Recibido</th><th>Dif. despacho</th><th>Dif. recepción</th></tr></thead>
-        <tbody>
-          @for (l of v.lineas; track l.codigo) {
-            <tr>
-              <td class="cifra tenue">{{ l.codigo }}</td><td>{{ l.articulo }}</td>
-              <td class="cifra">{{ l.solicitada }}</td><td class="cifra">{{ l.despachada }}</td><td class="cifra">{{ l.recepcionada }}</td>
-              <td class="cifra"><span class="sol-dif" [class.si]="l.difDespacho">{{ l.difDespacho }}</span></td>
-              <td class="cifra"><span class="sol-dif" [class.si]="l.difRecepcion">{{ l.difRecepcion }}</span></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-      <p class="nota">Mostrando {{ v.lineas.length }} de {{ v.totalLineas }} líneas</p>
+      <div class="sol-campos">
+        <label><small>Bodega Solicitante</small><span class="sol-select">{{ s.solicita }}</span></label>
+        <label><small>Bodega Despacho</small><span class="sol-select">{{ s.despacha }}</span></label>
+        <label class="ancho"><small>Observaciones</small><span class="sol-input">{{ v.observaciones }}</span></label>
+      </div>
+      <p class="rotulo">⟲ Log de eventos</p>
+      <div class="sol-eventos">
+        @for (e of v.eventos; track e.estado; let i = $index) {
+          <div class="sol-evento" [class.sin]="!e.fecha">
+            <b class="sol-ico">{{ ['✎', '➤', '⟳', '⇥', '✓'][i] }}</b>
+            <span><strong>{{ e.estado }}</strong>
+              <small>{{ e.fecha ?? 'Sin dato en el registro' }}</small>
+              @if (e.usuario) { <em>{{ e.usuario }}</em> }</span>
+          </div>
+        }
+      </div>
+      <div class="sol-lineas">
+        <div class="sol-barra">
+          <span class="sol-mostrar">Mostrar <b>10</b> registros</span>
+          <span class="sol-buscar">Buscar <i></i></span>
+        </div>
+        <table class="tabla sol-tabla">
+          <thead>
+            <tr><th>Código</th><th>Artículo</th><th>Categoría</th><th>UM</th><th class="num">Cantidad solicitud</th><th class="num">Cantidad despacho</th><th class="num">Cantidad recepción</th></tr>
+            <tr class="filtros"><td><i></i></td><td><i></i></td><td><i class="sel">Todos</i></td><td><i class="sel">Todos</i></td><td></td><td></td><td></td></tr>
+          </thead>
+          <tbody>
+            @for (l of v.lineas; track l.codigo) {
+              <tr>
+                <td class="cifra">{{ l.codigo }}</td><td class="sol-art">{{ l.articulo }}</td><td>{{ l.categoria }}</td><td>{{ l.um }}</td>
+                <td class="num"><span class="sol-cant cifra">{{ l.solicitada }}</span></td>
+                <td class="num"><span class="sol-cant cifra">{{ l.despachada }}</span></td>
+                <td class="num"><span class="sol-cant cifra">{{ l.recepcionada }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="sol-pie">
+          <span class="nota">Mostrando registros del 1 al {{ v.lineas.length }} de un total de {{ v.totalLineas }} registros</span>
+          <span class="paginas"><span>Anterior</span><b>1</b><span>2</span><span>3</span><span>4</span><span>5</span><span>Siguiente</span></span>
+        </div>
+      </div>
     </div>
   }
 }

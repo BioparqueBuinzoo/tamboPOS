@@ -155,7 +155,7 @@
               <header class="d-cabeza"><strong>{{ garzon ? 'Cerrar ' + f.ticket : 'Pago' }}</strong><span class="cerrar">×</span></header>
               <p class="d-total cifra">{{ total() | dinero }}</p>
               <div class="medios">
-                @for (medio of ['Efectivo', 'Getnet', garzon ? 'Voucher del garzón' : 'Pago offline']; track medio) {
+                @for (medio of (garzon ? ['Efectivo', 'Voucher del garzón'] : ['Efectivo', 'Getnet', 'Pago offline']); track medio) {
                   <span class="medio" [class.activo]="m.medio === medio"
                         [class.inhabilitado]="f.conexion === 'sin-conexion' && medio !== 'Pago offline'">{{ medio }}</span>
                 }
@@ -205,8 +205,8 @@
                       <div class="offline-form">
                         <p class="indicacion">Busca en el voucher {{ garzon ? 'del garzón' : 'del terminal' }} el <b>N° de operación</b> y anótalo aquí.</p>
                         <label class="campo-form destacado"><span>N° de operación del voucher</span><b #campoVoucher>{{ m.comprobante }}</b></label>
-                        <p class="nota">{{ garzon ? 'El garzón cobró en su máquina Getnet. Aquí se cierra la mesa.' : 'Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.' }}</p>
-                        <span class="d-boton">{{ garzon ? 'Cerrar mesa' : 'Guardar venta' }}</span>
+                        <p class="nota">{{ garzon ? 'El garzón cobró en su máquina Getnet. Al cerrar la mesa se emite la boleta.' : 'Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.' }}</p>
+                        <span class="d-boton">{{ garzon ? 'Cerrar mesa y emitir boleta' : 'Guardar venta' }}</span>
                       </div>
                       @if (flecha(); as fl) {
                         <svg class="flecha" [attr.width]="fl.w" [attr.height]="fl.h" [attr.viewBox]="'0 0 ' + fl.w + ' ' + fl.h">
@@ -349,7 +349,9 @@
               </div>
               <p class="ruta"><span>{{ m.ruta }}</span><small>Responsable: {{ m.responsable }}</small></p>
               @if (m.registrado) {
-                <p class="ok-texto" animate.enter="entra-arriba">✓ {{ m.sentido }} registrado</p>
+                <p class="ok-texto" animate.enter="entra-arriba">✓ {{ m.sentido }} registrado{{ m.autorizacion ? ' · autorizó ' + m.autorizacion.supervisor : '' }}</p>
+              } @else if (m.autorizacion) {
+                <span class="d-boton oscuro">Pedir autorización · Registrar</span>
               } @else {
                 <span class="d-boton oscuro" [class.deshabilitada]="!m.monto || !m.motivo">Registrar</span>
               }
@@ -363,19 +365,21 @@
                 <p class="nota">Aún no hay movimientos en este turno.</p>
               }
               <span class="d-boton secundario compacto">Listo</span>
-            </div>
-          }
-          @case ('peso') {
-            <div class="dialogo peso">
-              <header class="d-cabeza"><div><strong>{{ m.producto }}</strong><small>{{ m.precioKg | dinero }} por kg</small></div><span class="cerrar">×</span></header>
-              <label class="campo-form"><span>Peso, en kilos</span><b class="cifra">{{ kilos(m.kilos) }}</b></label>
-              <div class="balanza" [class.inestable]="!m.estable">
-                <span><small>Balanza</small><b class="cifra">{{ kilos(m.kilos) }} kg</b></span>
-                <span class="estado-balanza">● {{ m.estable ? 'Estable' : 'Moviéndose' }}</span>
-                <span class="d-boton secundario compacto">Tomar</span>
-              </div>
-              <p class="d-total cifra peso-total">{{ m.precioKg * m.kilos | dinero }}</p>
-              <div class="botones-dos"><span class="d-boton secundario">Cancelar</span><span class="d-boton" [class.deshabilitada]="!m.kilos">Agregar</span></div>
+              @if (m.autorizacion?.estado === 'pidiendo') {
+                <div class="velo-interno" animate.enter="entra-velo">
+                  <div class="dialogo autorizacion">
+                    <span class="etiqueta aviso">⚠ Requiere autorización de Supervisor</span>
+                    <strong>{{ m.sentido }} de {{ m.monto ?? 0 | dinero }} · {{ f.caja }}</strong>
+                    <p class="subtitulo">Supervisor</p>
+                    <label class="campo-form"><span>Usuario del Supervisor</span><b>{{ m.autorizacion!.supervisor }}</b></label>
+                    <label class="campo-form"><span>Contraseña</span><b>••••••••</b></label>
+                    <p class="subtitulo">Cajero en la caja</p>
+                    <label class="campo-form"><span>Usuario del cajero</span><b>{{ m.autorizacion!.cajero }}</b></label>
+                    <label class="campo-form"><span>Contraseña</span><b>••••••••</b></label>
+                    <span class="d-boton oscuro">Autorizar {{ m.sentido.toLowerCase() }}</span>
+                  </div>
+                </div>
+              }
             </div>
           }
           @case ('sincronizar') {
@@ -411,10 +415,6 @@
                 <header class="d-cabeza"><strong>Cierre de turno</strong><span class="enlace">Caja 1</span></header>
                 <p class="nota">Cierre ciego: cuenta el efectivo del cajón. No se muestra el monto esperado.</p>
                 <label class="campo-form"><span>Efectivo contado</span><b class="cifra">{{ m.contado ?? 0 | dinero }}</b></label>
-                <p class="subtitulo">Comprobantes externos (no suman efectivo)</p>
-                @for (e of m.externos; track e.medio) {
-                  <p class="fila-total"><span>{{ e.medio }}</span><span class="cifra">{{ e.monto | dinero }}</span></p>
-                }
                 @if (m.enviado) {
                   <p class="ok-texto" animate.enter="entra-arriba">✓ Turno cerrado. Tu declaración quedó registrada.</p>
                 } @else if (m.confirmar) {

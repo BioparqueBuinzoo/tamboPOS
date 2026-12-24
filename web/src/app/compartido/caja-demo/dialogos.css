@@ -34,7 +34,8 @@
 .nota-credito .d-boton { align-self: stretch; }
 
 /* Movimientos de efectivo */
-.dialogo.efectivo { width: 420px; gap: 9px; }
+.dialogo.efectivo { position: relative; width: 420px; gap: 9px; }
+.dialogo.efectivo > .velo-interno { border-radius: inherit; }
 .efectivo .campo-form b { font-size: 20px; font-weight: 700; }
 .ruta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 11px; border-radius: 10px; background: var(--fondo-claro); font-size: 12.5px; font-weight: 600; }
 .reg-fila { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 7px 4px; border-bottom: 1px solid var(--borde-claro); }
@@ -42,14 +43,7 @@
 .reg-fila b.resta { color: var(--estado-error); }
 .efectivo > .d-boton.compacto { align-self: flex-end; }
 
-/* Venta por peso */
-.dialogo.peso { width: 420px; }
 .d-cabeza small { margin-top: 2px; }
-.balanza { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; background: var(--fondo-claro); }
-.balanza b { font-size: 18px; }
-.estado-balanza { font-size: 12px; font-weight: 600; color: var(--estado-ok); }
-.balanza.inestable .estado-balanza { color: var(--estado-aviso); }
-.peso-total { text-align: center; margin: 4px 0; }
 
 /* Confirmación del cierre ciego */
 .confirmar { font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: 10px; background: var(--fondo-claro); }

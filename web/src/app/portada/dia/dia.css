@@ -65,13 +65,28 @@
 /* Columna de texto */
 .texto { position: relative; z-index: 1; opacity: 0; }
 .lugar {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  padding: 0.3rem 0.7rem; border-radius: 99px;
-  font-size: 0.8rem; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  padding: 0.45rem 1.15rem 0.5rem 0.95rem; border-radius: 99px;
+  font-family: var(--fuente-titulo); font-weight: var(--peso-titulo);
+  font-size: clamp(1.6rem, 2.7vw, 2.5rem); line-height: 1.1; letter-spacing: -0.01em;
   background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px var(--borde-oscuro);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--acento) 45%, transparent);
+  overflow: hidden;
 }
-.lugar b { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
+.lugar b {
+  width: 0.42em; height: 0.42em; flex: none; border-radius: 50%; background: var(--acento);
+  animation: lugar-pulso 1.8s ease-in-out infinite;
+}
+.lugar-texto { display: inline-block; }
+/* Al cambiar de local, el nombre entra desde abajo y el contorno se enciende. */
+.lugar-entra { animation: lugar-entra 650ms var(--ease-out) both; }
+@keyframes lugar-entra {
+  from { opacity: 0; transform: translateY(0.6em); filter: blur(6px); }
+}
+@keyframes lugar-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--acento) 55%, transparent); }
+  50% { box-shadow: 0 0 0 0.35em transparent; }
+}
 .reloj {
   font-size: clamp(3rem, 6.2vw, 5.6rem);
   font-weight: 600;
@@ -126,6 +141,7 @@
     gap: 1.25rem;
     padding-top: 84px;
   }
+  .lugar { font-size: 1.35rem; }
   .reloj { margin: 0.6rem 0; font-size: 2.6rem; }
   .cap h2 { font-size: 1.45rem; }
   .cap .f { font-size: 0.95rem; margin-top: 0.5rem; }

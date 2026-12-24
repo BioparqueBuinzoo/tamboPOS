@@ -24,9 +24,6 @@ export class GestionVista {
     return { esperado, diferencia: v.contado - esperado };
   });
 
-  /** Estados de una solicitud de traspaso, en orden. */
-  protected readonly estadosTraspaso = ['ABIERTA', 'ENVIADA', 'EN PROCESO', 'DESPACHADA', 'RECEPCIONADA'] as const;
-
   protected abs(n: number) {
     return Math.abs(n);
   }

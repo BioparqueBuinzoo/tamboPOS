@@ -4,7 +4,7 @@
 
 [Lenguaje visual](#lenguaje) · [Portada](#portada) · [Venta y pago](#venta) · [Recepción y despacho](#bodega) · [Sin internet](#red) · [Reconexión](#reconexion) · [Devoluciones](#devoluciones) · [Conteo de traspaso](#recepcion) · [Descuento](#descuentos) · [Efectivo](#efectivo) · [Cierre de turno](#cierre) · [Finanzas](#finanzas) · [Dinero](#dinero) · [Tablero](#tablero) · [Administración](#administracion) · [Varios locales](#locales) · [Kardex y reposición](#kardex) · [Puesta en marcha](#puesta-en-marcha) · [Móvil](#movil)
 
-Este documento describe cómo se ve y cómo se comporta cada pantalla de tamboPOS, con el detalle necesario para dibujarla sin otra fuente. Las reglas de negocio y los estados de cada flujo están en la [guía de UX/UI](UX-UI.md). Los colores, letras y tokens están en [Tema y marca](Tema-y-marca.md). La [maqueta de tambopos.app](../web/README.md) ya implementa la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular, la app en la máquina Getnet, el cierre de mesa con el voucher del garzón, la solicitud de traspaso 6629 en Inventario y los paneles de la portada: ante una duda, la maqueta manda.
+Este documento describe cómo se ve y cómo se comporta cada pantalla de tamboPOS, con el detalle necesario para dibujarla sin otra fuente. Las reglas de negocio y los estados de cada flujo están en la [guía de UX/UI](UX-UI.md). Los colores, letras y tokens están en [Tema y marca](Tema-y-marca.md). La [maqueta de tambopos.app](../web/README.md) ya implementa la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, las vistas en el celular, la app en la máquina Getnet, el cierre de mesa con el voucher del garzón, la solicitud de traspaso 6629 en Inventario y los paneles de la portada: ante una duda, la maqueta manda.
 
 Los textos y montos son ejemplos ficticios en CLP. Los colores se nombran por función: **color de acción** (selección, botón principal, foco), **ámbar** (advertencia, pendiente), **verde** (éxito, vuelto, confirmado) y **rojo** (diferencias, stock bajo, eliminar, errores). Un color nunca va solo: siempre lo acompañan texto y símbolo.
 
@@ -35,7 +35,7 @@ Los textos y montos son ejemplos ficticios en CLP. Los colores se nombran por fu
 - **Buscador.** Campo de 40 px de alto y radio de 11 px con icono de lector. Al lado, botón cuadrado de 40 px con «+» en el color de acción.
 - **Chips de categoría.** Fila de píldoras. La activa va oscura con texto claro. Las demás, blancas con borde fino.
 - **Tarjeta de producto.** Rejilla de 3 columnas con 10 px de separación. Arriba, un bloque de color pastel de 78 px con la inicial grande. Una píldora de existencias en la esquina superior derecha, que pasa a rojo suave con stock bajo. Abajo, nombre, precio en negrita y categoría en texto suave.
-- **Línea de la cuenta.** Ficha con la inicial a la izquierda. Al centro, nombre y precio unitario en suave. A la derecha, el importe en negrita y, debajo, el control de cantidad («−», cifra y «+» en un recuadro de borde fino) o la cantidad con unidad si se vende por peso. Junto a él, una papelera de 26 px con fondo rojo muy suave.
+- **Línea de la cuenta.** Ficha con la inicial a la izquierda. Al centro, nombre y precio unitario en suave. A la derecha, el importe en negrita y, debajo, el control de cantidad («−», cifra y «+» en un recuadro de borde fino). Junto a él, una papelera de 26 px con fondo rojo muy suave.
 - **Bloque del total.** Separador superior. Filas de subtotal e impuesto en 12 px suave. Línea punteada. «Total» en 14 px y el monto en 30 px. Debajo, el botón principal de 50 px, de ancho completo, con icono y «Cobrar» a la izquierda y el atajo «F9» a la derecha en una insignia translúcida. Bajo el botón, dos acciones secundarias de 32 px con borde fino: «Descuento» y «Ventas del turno».
 - **Globos de ayuda guiada.** Fondo del color de acción o muy oscuro, radio de 10 px y ancho máximo de 270 a 330 px. Arriba, una barra segmentada de 4 tramos que marca el paso. Título en negrita, texto de 12 px y una franja interior con la acción pedida («Toca un producto»). Abajo a la derecha, «Saltar paso». Arriba a la derecha, «×». La flecha es un rombo de 12 px sobre el borde, apuntando al elemento. El globo va debajo del elemento, o encima si falta espacio. El elemento guiado recibe un halo de 4 px del color de acción al 40 a 55 %.
 - **Diálogos.** Velo oscuro al 50 % sobre toda la caja. Panel blanco centrado de 360 px, 400 px con formulario y 560 a 650 px con comprobante. Encabezado con rótulo corto en mayúsculas, título y botón «×» de 26 px. Orden interno del cobro: total en caja suave, medios de pago en tres botones de 34 px, campo de monto de 40 px, montos rápidos en 4 botones de 30 px («Exacto» con su atajo), líneas de resultado y acción principal de 46 px abajo del todo.
@@ -63,9 +63,9 @@ La portada está implementada en [portada.html](../web/src/app/portada/portada.h
 | Recorrido «Un día» | Sección alta (unas 55 pantallas) con una escena fija de pantalla completa. Dos columnas: texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado y un botón flotante, «Salta el día completo», que lleva a la última escena y se oculta al llegar a ella. Fondo animado de bloques. |
 | Cámara | En cada paso la caja se acerca a la zona que importa (buscador, cuenta, cobro, diálogo, apertura, voucher, panel lateral, máquina Getnet con su flujo) en 950 ms. El inicio de sesión y el plano del restaurante se ven enteros. |
 | Puente | Fondo oscuro profundo. Una frase grande centrada (1,9 a 3,7 rem) se enciende palabra a palabra al desplazar: del 22 % de opacidad al 100 %. |
-| Zona clara | Inventario, Dinero y Tablero. Dos columnas (1,15 y 1 partes). Inventario destaca una cifra gigante (6 a 10 rem) en el color de la aplicación. Dinero avanza por pasos. Tablero muestra tarjetas de indicadores con su serie. |
+| Zona clara | Inventario, Dinero y Tablero. Dos columnas (1,15 y 1 partes). Inventario destaca una cifra gigante (6 a 10 rem) en el color de la aplicación y, debajo, una sola maqueta que entra en la solicitud de traspaso 6629: la bandeja de solicitudes, la fila que se abre y el detalle con bodegas, log de eventos y líneas. Dinero avanza por pasos. Tablero muestra tarjetas de indicadores con su serie. |
 | Lo que hace | Fondo oscuro. Titular grande centrado (2,4 a 4,6 rem) y grupos Caja, Bodega, Cocina y Control con sus funciones. |
-| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas: Retail (caja y celular), AABB (pedido, venta por peso y máquina Getnet), Restaurante (salón y máquina Getnet), Cocina (comandas impresas y pantalla), Bodega (merma, kardex y qué reponer) y Administración (tablero, productos, puesta en marcha y celular). |
+| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas: Retail (caja y venta en POS Pago), AABB (pedido y venta en POS Pago), Restaurante (salón y venta en POS Pago), Cocina (comandas impresas y pantalla), Bodega (merma, kardex y qué reponer) y Administración (tablero, productos, puesta en marcha y celular). |
 | Preguntas | Título fijo a la izquierda mientras se desplazan las preguntas a la derecha. |
 | Cierre | Fondo animado de bloques. Titular centrado y dos tarjetas en columnas (máximo 52 rem) que llevan a **Iniciar sesión**. Pie al final. |
 
@@ -229,10 +229,11 @@ Al responder, una confirmación breve de 2 s («Autorizaste el descuento») y la
 
 - **Sentido.** Dos botones iguales, «Retiro» e «Ingreso». El activo lleva borde y relleno suave del color de acción.
 - **Importe.** Campo grande en CLP sin decimales. Toma el foco al abrir y el lector no escribe en él.
-- **Motivo.** Campo de texto con fichas rápidas. Retiro: «Retiro a caja fuerte», «Pago a proveedor», «Compra para el local». Ingreso: «Cambio recibido», «Reposición de fondo».
+- **Motivo.** Campo de texto con fichas rápidas. Retiro: «Retiro a caja fuerte». Ingreso: «Cambio recibido», «Reposición de fondo».
 - **Origen y destino.** Línea de solo lectura, por ejemplo «Caja 1 → Caja fuerte de Retail». Con otro motivo, el destino se elige de una lista corta.
 - **Responsable.** El usuario en sesión, de solo lectura.
 - **Registrar.** Botón oscuro de 50 px y ancho completo. Se habilita con importe mayor que cero y motivo.
+- **Autorización del retiro.** Un retiro abre, sobre el diálogo, la etiqueta ámbar «Requiere autorización de Supervisor», el monto y la caja, usuario y contraseña del Supervisor, usuario y contraseña del cajero que trabaja en la caja, y «Autorizar retiro». El registro guarda quién autorizó: «✓ Retiro registrado · autorizó paula.soto».
 - **Registro del turno.** Bajo una línea fina, solo los movimientos de este turno: hora, motivo, responsable y monto. Retiro en rojo con signo menos e ingreso en verde con signo más.
 
 **Estados.** Vacío y deshabilitado · con importe · con motivo y habilitado · registrado, con una línea nueva y «✓ Retiro registrado» · al cerrar con «Listo», un aviso flotante «Retiro de Caja 1 · M. Ramos · 18:30 · $2.000» que desaparece solo.
@@ -245,7 +246,7 @@ Al responder, una confirmación breve de 2 s («Autorizaste el descuento») y la
 
 **Distribución.** Diálogo centrado de unos 420 px, todo visible sin desplazarse. Sigue el diálogo de cierre ciego de la maqueta.
 
-**Componentes.** Título «Cerrar turno» y la caja («Caja 1»). Nota neutra fija: «Cierre ciego: cuenta el efectivo del cajón. No se muestra el monto esperado.» Campo «Efectivo contado», grande y con cifras de ancho uniforme. Ayuda opcional «Contar por billetes y monedas», que abre la misma tabla de denominaciones de la apertura. Si hubo pagos con terminal externo durante un corte, una lista «Pagos con terminal externo informados» con el comprobante como texto (`000123`), que no suman efectivo. Botón oscuro «Cerrar turno» de 50 px.
+**Componentes.** Título «Cerrar turno» y la caja («Caja 1»). Nota neutra fija: «Cierre ciego: cuenta el efectivo del cajón. No se muestra el monto esperado.» Campo «Efectivo contado», grande y con cifras de ancho uniforme. Ayuda opcional «Contar por billetes y monedas», que abre la misma tabla de denominaciones de la apertura. Botón oscuro «Cerrar turno» de 50 px.
 
 **Estados.**
 
@@ -337,13 +338,11 @@ Cada movimiento pide sentido, monto, motivo, origen, destino y responsable. El c
 
 **Productos.** Dos paneles: listado (40 %) y ficha (60 %), con desplazamiento independiente.
 
-- **Listado.** Selector de local, búsqueda por nombre, código o categoría, «+ Nuevo» y «⋯», chips con contador (Todos, Poca existencia en ámbar, Sin existencia en rojo, Descontinuados), filas de unos 76 px con iniciales de color, nombre, código y existencia («12,500 kg» si se vende por peso), y pie «1–25 de 26 · Siguiente». La fila seleccionada lleva una barra del color de acción a la izquierda y fondo tenue.
+- **Listado.** Selector de local, búsqueda por nombre, código o categoría, «+ Nuevo» y «⋯», chips con contador (Todos, Poca existencia en ámbar, Sin existencia en rojo, Descontinuados), filas de unos 76 px con iniciales de color, nombre, código y existencia, y pie «1–25 de 26 · Siguiente». La fila seleccionada lleva una barra del color de acción a la izquierda y fondo tenue.
 - **Ficha.** Cabecera con iniciales, nombre, código, categoría y tipo, más «Editar» y «⋯». Franja de tres cifras: «Precio con IVA» grande, «En el negocio» y «Por corregir» (ámbar si hay diferencias, «Nada» si no). Bloque «Dónde se vende» con una fila por bodega; al tocarla se abre su kardex. Nota fija: «Para cambiar existencias, registra un movimiento».
 - **Pantalla estrecha.** La ficha reemplaza al listado y «Volver» recupera búsqueda, filtro y posición.
 
 **Reposición.** Pestañas de reporte (Qué reponer, Más vendidos, Inventario actual). En Qué reponer, chips «Bajo mínimo» y «Mínimo corto», y a la derecha «Revisar mínimos» y «Exportar CSV». Columnas: Código · Producto · Bodega · Mínimo («Tuyo» o «Sugerido») · Hay · En camino · Sugerido reponer en negrita. Ejemplo: Peluche alpaca 30 cm, Retail, mínimo 12, hay 3, en camino 0, reponer 9. La cifra sugerida nunca crea una orden.
-
-**Venta por peso en caja.** Al tocar un producto por peso se abre un diálogo de unos 500 px: nombre y precio por kg («Frutos secos a granel · $9.800 por kg»), campo «Peso, en kilos» con 3 decimales, tarjeta «Balanza» con la lectura («0,850 kg»), indicador verde «Estable» y botón «Tomar», importe grande centrado («$8.330») y botones «Cancelar» y «Agregar». En la cuenta, la línea muestra el precio por kg y un chip con el peso editable. Si la balanza no responde: tarjeta ámbar «Sin lectura. Escribe el peso». Con peso 0, «Agregar» se deshabilita.
 
 **Merma.** Diálogo ancho de unos 950 px. Campos «Bodega» y «Motivo» con sugerencias («Se rompió», «Venció») y la ayuda «Un motivo por registro». Buscador con foco automático. Lista numerada con nombre, código, «hay 20», cantidad con unidad y papelera. Pie «3 productos» y «Registrar merma». La cantidad no puede superar lo que hay, y cada registro queda con bodega, fecha y comprobante.
 
@@ -432,7 +431,7 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Vista | Diseño |
 |---|---|
 | Catálogo | Lector con «+» y botón de cliente, búsqueda, chips con desplazamiento horizontal y tarjetas de producto de ancho completo con iniciales, nombre, precio y existencia. |
-| Carro | Tarjeta «Cuenta» con líneas (iniciales, nombre, precio unitario, cantidad o peso, papelera), subtotal y total, con «Cobrar» fijo abajo. |
+| Carro | Tarjeta «Cuenta» con líneas (iniciales, nombre, precio unitario, cantidad, papelera), subtotal y total, con «Cobrar» fijo abajo. |
 | Pago | Hoja con total, Efectivo, Débito o Crédito, efectivo recibido, montos rápidos, vuelto en verde, opción de boleta y «Confirmar venta» en verde. |
 | Resultado | Hoja con visto verde «Venta registrada», boleta, pago e impresión por separado, «Otra copia» y «Siguiente venta». |
 | Despacho | Buscador, chips «Lo que sueles mandar», líneas con código, «hay N» y cantidad editable, y el pie fijo «2 productos · 36 piezas · Despachar». |
@@ -442,7 +441,7 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Recepción | Líneas con lo despachado, el campo de lo contado y «cuadra» en verde o «faltan 2» en rojo. Un recuadro rojo tenue explica la incidencia, con «Declarar recepción». |
 | Descuento | En el teléfono del autorizador, la tarjeta ámbar «Esperando tu autorización» con porcentaje, local, caja, quién lo pide, la cuenta regresiva y «Rechazar» / «Autorizar». |
 | Resumen con descuento | Subtotal, la línea verde «Descuento 10 % · autorizado», IVA y total grande, con «Cobrar», «Descuento» y «Ventas del turno». |
-| Retiro | Diálogo «Efectivo del turno» con «Retiro» / «Ingreso», importe, motivo con fichas, «Registrar» y «Listo». No muestra saldo. |
+| Retiro | Diálogo «Efectivo del turno» con «Retiro» / «Ingreso», importe, motivo con fichas, autorización con usuario y contraseña del Supervisor y del cajero, «Registrar» y «Listo». No muestra saldo. |
 | Cierre ciego | Diálogo «Cerrar turno» con un único campo, «Efectivo contado», y «Confirmar declaración» en oscuro. Sin esperado, acumulados ni diferencias. |
 | Tablero | Indicadores apilados por prioridad (venta de hoy, ventas por local, por reponer), sin desplazamiento horizontal y con un color por local. |
 

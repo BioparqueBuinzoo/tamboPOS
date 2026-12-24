@@ -58,9 +58,9 @@ Cada escena usa los estados de pantalla de la [guía de UX/UI](UX-UI.md) para co
 | 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. | [Getnet y cocina](Getnet-y-cocina.md) |
 | 8 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. | Pantallas propias de Restaurante y KDS |
 | 9 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. | [Getnet y cocina](Getnet-y-cocina.md) |
-| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa. | Pantallas propias de Restaurante |
+| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. | Pantallas propias de Restaurante |
 | 11 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. | [Descuento](UX-UI.md#descuentos) |
-| 12 · Retiros de efectivo | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
+| 12 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. | [Movimientos de efectivo](Diseno-de-pantallas.md#efectivo) |
 | 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. | [Efectivo y cierre](UX-UI.md#cierre) |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. | [Revisión de Finanzas](Diseno-de-pantallas.md#finanzas) |
 

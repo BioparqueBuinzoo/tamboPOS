@@ -85,11 +85,6 @@ export class CajaDemo {
     return m?.tipo === 'devolucion' ? m.vuelve.reduce((s, l) => s + l.cantidad * l.precio, 0) : 0;
   });
 
-  /** Kilos con tres decimales: 0,350. */
-  protected kilos(n: number) {
-    return n.toLocaleString(cliente.moneda.locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  }
-
   protected piezas(lineas: { cantidad: number }[]) {
     return lineas.reduce((s, l) => s + l.cantidad, 0);
   }

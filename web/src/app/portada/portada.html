@@ -41,7 +41,7 @@
         </ul>
       </div>
       <div class="inv-solicitud" data-aparece>
-        @for (p of c.inventario.solicitud; track $index) { <app-caja-demo [pantalla]="p" /> }
+        <app-caja-demo [pantalla]="c.inventario.solicitud[pasoSolicitud()]!" />
       </div>
     </section>
 

@@ -265,11 +265,12 @@ const devolucion = (estado: 'eligiendo' | 'autorizando' | 'nota'): Modal => ({
 });
 
 /* Retiro de efectivo a la caja fuerte (no muestra saldo de la caja). */
-const retiro = (registrado: boolean): Modal => ({
+const retiro = (paso: 'pendiente' | 'pidiendo' | 'autorizado'): Modal => ({
   tipo: 'efectivo', sentido: 'Retiro', monto: 40000,
   motivos: ['Retiro a caja fuerte'], motivo: 'Retiro a caja fuerte',
-  ruta: 'Caja 1 → Caja fuerte de Retail', responsable: 'Camila Rojas', registrado,
-  registro: registrado ? [ { hora: '17:30', motivo: 'Retiro a caja fuerte', monto: -40000 } ] : [],
+  ruta: 'Caja 1 → Caja fuerte de Retail', responsable: 'Camila Rojas', registrado: paso === 'autorizado',
+  autorizacion: { supervisor: 'paula.soto', cajero: 'camila.rojas', estado: paso },
+  registro: paso === 'autorizado' ? [ { hora: '17:31', motivo: 'Retiro a caja fuerte', monto: -40000 } ] : [],
 });
 
 /* Revisión de Finanzas del turno de Caja 1. Una venta con débito quedó como efectivo. */
@@ -417,20 +418,12 @@ const reposicionRetail: Gestion = {
 };
 
 /* Vistas en el celular. */
-const telefonosCaja: Telefono[] = [
-  { titulo: 'Punto de venta', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'en-linea',
-    vista: { tipo: 'carro', lineas: [peluche, botella] } },
-  { titulo: 'Pago', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'en-linea',
-    vista: { tipo: 'pago', total: 21980, recibido: 30000 } },
-  { titulo: 'Estado de esta caja', lugar: 'Retail · Caja 2', operador: 'Camila Rojas', conexion: 'sin-conexion', pendientes: 2,
-    vista: { tipo: 'estado', ultimoEnvio: '11:41', ventas: [
-      { boleta: 'Boleta 000233', hora: '11:44', monto: 3490, estado: 'En cola' },
-      { boleta: 'Boleta 000232', hora: '11:43', monto: 9990, estado: 'En cola' },
-      { boleta: 'Boleta 000231', hora: '11:40', monto: 21980, estado: 'Confirmada' } ] } },
-];
 const telefonosGestion: Telefono[] = [
   { titulo: 'Tablero', lugar: 'Retail', operador: 'Paula Soto', conexion: 'en-linea',
-    vista: { tipo: 'autorizacion', descuento: 'Descuento de 10 % · Retail · Caja 1', sobre: 68700, pide: 'María Ramos', quedan: '4:32', ventaHoy: '$4.812.600' } },
+    vista: { tipo: 'autorizacion', accion: 'Nota de crédito · Retail · Caja 1', quedan: '4:32', ventaHoy: '$4.812.600',
+      filas: [ { etiqueta: 'Boleta original', valor: 'Boleta 000119' }, { etiqueta: 'Devuelve', valor: 'Peluche jaguar · $12.990' },
+        { etiqueta: 'Reembolso', valor: 'Reverso en tarjeta' }, { etiqueta: 'Lo pide', valor: 'Camila Rojas' } ],
+      nota: 'La nota de crédito queda unida a la boleta original.' } },
   { titulo: 'Tablero', lugar: 'Todos los locales', operador: 'Paula Soto', conexion: 'en-linea',
     vista: { tipo: 'tablero', ventaHoy: '$4.812.600', cambio: '▲ 6,1 % frente al lunes pasado',
       locales: [
@@ -438,10 +431,6 @@ const telefonosGestion: Telefono[] = [
         { nombre: 'AABB · Fast Food', valor: 1702900, texto: '$1.702.900' },
         { nombre: 'Restaurante', valor: 1161400, texto: '$1.161.400' } ],
       reponer: [ { nombre: 'Gorro safari', hay: 3, reponer: 9 }, { nombre: 'Helado de mora', hay: 22, reponer: 18 } ] } },
-  { titulo: 'Recepción', lugar: 'Retail', operador: 'Camila Rojas', conexion: 'en-linea',
-    vista: { tipo: 'conteo', origen: 'Bodega central', lineas: [
-      { nombre: 'Peluche jaguar', despachado: 24, contado: 24 },
-      { nombre: 'Polera del parque · Talla M', despachado: 12, contado: 10 } ] } },
 ];
 
 /* Restaurante: el garzón toma el pedido en la máquina Getnet. */
@@ -502,6 +491,13 @@ const getnetDia = (maquina: Maquina, hechos: number): MaquinaGetnet => ({ tipo: 
 const mesaSiete = [...rondaUno, ...rondaDos].map(({ estado: _, ...l }) => l);
 const getnetMesonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
   maquinaCatalogo([combo, papas], '13:20'), maquinaCobrando, maquinaAprobada('impresa') ] };
+const getnetRetail = { local: 'Retail', equipo: 'Getnet 3', operador: 'Camila Rojas', conexion: 'en-linea' as const };
+const getnetRetailRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
+  { ...getnetRetail, hora: '11:05', vista: { tipo: 'catalogo', cuenta: 'Boleta', grupos: gruposTienda, productos: tienda, lineas: [peluche, botella] } },
+  { ...getnetRetail, hora: '11:06', vista: { tipo: 'cobrando', cuenta: 'Boleta', total: 21980 } },
+  { ...getnetRetail, hora: '11:06', vista: { tipo: 'aprobado', cuenta: 'Boleta', total: 21980, tarjeta: '4821', aprobacion: '163502',
+    boleta: 'Boleta 000131', impresion: 'impresa', lineas: [peluche, botella] } },
+] };
 const getnetSalonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
   { ...getnetSalon, hora: '14:05', vista: { tipo: 'mesas', zona: 'Salón', mesas: [
     { nombre: 'Mesa 1', estado: 'libre', detalle: '4 puestos' },
@@ -526,15 +522,16 @@ const solicitud6629: SolicitudTraspaso = {
   compSalida: '0000000000463', compEntrada: '0000000000434', carga: '2026-12-15 11:07:21',
 };
 const lineas6629: VistaSolicitud['lineas'] = [
-  { codigo: 'ABA-SAL-013', articulo: 'MAYONESA REAL KRAFT 48OZ 1.26KG', solicitada: '6', despachada: '7.56', recepcionada: '7.56', difDespacho: 1, difRecepcion: 0 },
-  { codigo: 'ABA-CON-025', articulo: 'PALMITOS EN CONSERVA', solicitada: '3', despachada: '3.2', recepcionada: '3.2', difDespacho: 1, difRecepcion: 0 },
-  { codigo: 'LAC-LEC-005', articulo: 'LECHE EVAPORADA', solicitada: '4', despachada: '4', recepcionada: '4', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'ABA-ENC-003', articulo: 'PEPINO DULCE CORTE AMERICANO', solicitada: '3', despachada: '3', recepcionada: '3', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'ABA-ACE-001', articulo: 'ACEITE VEGETAL MARAVILLA', solicitada: '12', despachada: '12', recepcionada: '12', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'PRO-ART-ASE-001', articulo: 'TOALLA PAPEL CLASICA 23,5G FIBRA LARGA 2X250', solicitada: '12', despachada: '12', recepcionada: '12', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'UTE-UTE-ASE-003', articulo: 'PAÑOS DE COCINA MICROFIBRA - KARIBU', solicitada: '10', despachada: '10', recepcionada: '10', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'PRO-ART-ASE-002', articulo: 'TRAPERO MICROFIBRA 50x70cm PREMIUM CON OJAL', solicitada: '10', despachada: '10', recepcionada: '10', difDespacho: 0, difRecepcion: 0 },
-  { codigo: 'EQU-PRO-COR-002', articulo: 'GUANTES VINILO L (KARIBU)', solicitada: '1', despachada: '1', recepcionada: '1', difDespacho: 0, difRecepcion: 0 },
+  { codigo: 'ABA-SAL-013', articulo: 'MAYONESA REAL KRAFT 48OZ 1.26KG', categoria: '', um: '', solicitada: '6', despachada: '7.56', recepcionada: '7.56' },
+  { codigo: 'ABA-CON-025', articulo: 'PALMITOS EN CONSERVA', categoria: '', um: '', solicitada: '3', despachada: '3.2', recepcionada: '3.2' },
+  { codigo: 'LAC-LEC-005', articulo: 'LECHE EVAPORADA', categoria: '', um: '', solicitada: '4', despachada: '4', recepcionada: '4' },
+  { codigo: 'ABA-ENC-003', articulo: 'PEPINO DULCE CORTE AMERICANO', categoria: '', um: '', solicitada: '3', despachada: '3', recepcionada: '3' },
+  { codigo: 'ABA-ACE-001', articulo: 'ACEITE VEGETAL MARAVILLA', categoria: '', um: '', solicitada: '12', despachada: '12', recepcionada: '12' },
+  { codigo: 'PRO-ART-ASE-001', articulo: 'TOALLA PAPEL CLASICA 23,5G FIBRA LARGA 2X250', categoria: '', um: '', solicitada: '12', despachada: '12', recepcionada: '12' },
+  { codigo: 'UTE-UTE-ASE-003', articulo: 'PAÑOS DE COCINA MICROFIBRA - KARIBU', categoria: '', um: '', solicitada: '10', despachada: '10', recepcionada: '10' },
+  { codigo: 'PRO-ART-ASE-002', articulo: 'TRAPERO MICROFIBRA 50x70cm PREMIUM CON OJAL', categoria: '', um: '', solicitada: '10', despachada: '10', recepcionada: '10' },
+  { codigo: 'EQU-PRO-COR-002', articulo: 'GUANTES VINILO L (KARIBU)', categoria: '', um: '', solicitada: '1', despachada: '1', recepcionada: '1' },
+  { codigo: 'PRO-ART-ASE-026', articulo: 'GUANTES VINILO S   (KARIBU)', categoria: '', um: '', solicitada: '1', despachada: '1', recepcionada: '1' },
 ];
 const menuTraspasos: Gestion['menu'] = [
   { grupo: 'Inventario', items: [
@@ -545,14 +542,36 @@ const bodegaKaribu: Omit<Gestion, 'vista'> = {
   titulo: 'Movimientos de bodega', subtitulo: 'Solicitudes de traspaso',
   operador: { nombre: 'Usuario 162', rol: 'Bodega' },
 };
-const bandeja6629: Gestion = {
+/* Solicitudes de ejemplo para poblar la bandeja (inventadas). La 6629 es la del registro. */
+const solicitud = (folio: string, hora: string, estado: SolicitudTraspaso['estado'], solicita: string, usuarioPide: string,
+  despacha: string, usuarioEntrega = '', despachada = '', compSalida = '', compEntrada = ''): SolicitudTraspaso =>
+  ({ folio, creada: '2026-12-12 ' + hora, estado, solicita, usuarioPide, despacha, usuarioEntrega, despachada, compSalida, compEntrada, carga: '' });
+const solicitudesBandeja: SolicitudTraspaso[] = [
+  solicitud('6,636', '17:42:10', 'ABIERTA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU'),
+  solicitud('6,635', '17:05:33', 'ENVIADA', 'RESTAURANT KARIBU', '190', 'BODEGA CENTRAL KARIBU'),
+  solicitud('6,634', '16:48:02', 'EN PROCESO', 'CAFETERÍA KARIBU', '175', 'MERCADO', '148'),
+  solicitud('6,633', '16:20:47', 'DESPACHADA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 16:51:12', '0000000000470'),
+  solicitud('6,632', '15:31:09', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 15:58:40', '0000000000468', '0000000000439'),
+  solicitud('6,631', '15:02:55', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190', 'MERCADO', '148', '2026-12-12 15:20:18', '0000000000466', '0000000000437'),
+  solicitud('6,630', '14:12:30', 'RECEPCIONADA', 'BAR KARIBU', '201', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 14:40:05', '0000000000465', '0000000000436'),
+  solicitud6629,
+  solicitud('6,628', '12:44:16', 'RECEPCIONADA', 'CAFETERÍA KARIBU', '175', 'BODEGA CENTRAL KARIBU', '162', '2026-12-12 13:10:51', '0000000000462', '0000000000433'),
+  solicitud('6,627', '11:58:03', 'RECEPCIONADA', 'RESTAURANT KARIBU', '190', 'MERCADO', '148', '2026-12-12 12:25:37', '0000000000461', '0000000000432'),
+];
+const bandeja6629 = (abriendo?: string): Gestion => ({
   ...bodegaKaribu, acciones: ['Escanear solicitud', 'Exportar movimientos', 'Nueva solicitud'],
-  vista: { tipo: 'solicitudes', busqueda: '6629', filas: [solicitud6629] },
-};
+  vista: { tipo: 'solicitudes', filas: solicitudesBandeja, abriendo },
+});
 const detalle6629: Gestion = {
-  ...bodegaKaribu, titulo: 'Solicitud ' + solicitud6629.folio, subtitulo: solicitud6629.despacha + ' → ' + solicitud6629.solicita,
-  acciones: ['Exportar movimientos'],
-  vista: { tipo: 'solicitud', solicitud: solicitud6629, totalLineas: 42, conDifDespacho: 19, conDifRecepcion: 0, lineas: lineas6629 },
+  ...bodegaKaribu,
+  vista: { tipo: 'solicitud', solicitud: solicitud6629, observaciones: '', totalLineas: 42, lineas: lineas6629,
+    eventos: [
+      { estado: 'ABIERTA', fecha: '12-12-2026 13:27', usuario: 'USUARIO 190' },
+      { estado: 'ENVIADA' },
+      { estado: 'EN PROCESO' },
+      { estado: 'DESPACHADA', fecha: '12-12-2026 13:54', usuario: 'USUARIO 162' },
+      { estado: 'RECEPCIONADA' },
+    ] },
 };
 
 /* ------------------------------------------------------------- Cliente */
@@ -729,8 +748,8 @@ export const cliente: Cliente = {
         texto: 'El garzón cobró en su máquina Getnet y entrega el voucher. El cajero anota el N° de operación y cierra la mesa.',
         pasos: [
           { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', comprobante: '000187', estado: 'listo', voucher: voucherGarzon } },
-          { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa cerrada', boleta: 'Mesa 7', pedido: '',
-            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [] } },
+          { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa 7 cerrada', boleta: 'Boleta 000321', pedido: '',
+            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ] } },
         ],
       },
       {
@@ -747,22 +766,23 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '17:30', horaFin: '17:31', lugar: 'Retail',
-        titulo: 'Retiros de efectivo.',
-        texto: 'Cada retiro queda con monto, motivo, destino y responsable. La caja nunca muestra cuánto debería haber.',
+        hora: '17:30', horaFin: '17:32', lugar: 'Retail',
+        titulo: 'Retiros de efectivo de caja.',
+        texto: 'Para sacar efectivo se piden el usuario y la clave del Supervisor y los del cajero que trabaja en la caja. Cada retiro queda con monto, motivo, destino y responsable.',
         pasos: [
-          { ...cajaTienda, modal: retiro(false) },
-          { ...cajaTienda, modal: retiro(true) },
+          { ...cajaTienda, modal: retiro('pendiente') },
+          { ...cajaTienda, modal: retiro('pidiendo') },
+          { ...cajaTienda, modal: retiro('autorizado') },
         ],
       },
       {
         hora: '18:30', horaFin: '18:36', lugar: 'Retail',
         titulo: 'Cierre ciego: el cajero cuenta sin ver lo esperado.',
-        texto: 'Declara lo que contó y lo confirma una vez. Los comprobantes externos se informan aparte y no suman efectivo.',
+        texto: 'Declara lo que contó y lo confirma una vez.',
         pasos: [
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], enviado: false } },
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], confirmar: true, enviado: false } },
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, externos: [{ medio: 'Pago offline · 000123', monto: 9990 }], enviado: true } },
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, enviado: false } },
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, confirmar: true, enviado: false } },
+          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, enviado: true } },
         ],
       },
       {
@@ -783,7 +803,7 @@ export const cliente: Cliente = {
       articulo: 'Peluche jaguar · Retail',
       cantidad: 47,
       pregunta: '¿Por qué hay 47?',
-      solicitud: [bandeja6629, detalle6629],
+      solicitud: [bandeja6629(), bandeja6629(solicitud6629.folio), detalle6629],
       movimientos: [
         { motivo: 'Traspaso desde Bodega central', cantidad: 60 },
         { motivo: 'Ventas del día', cantidad: -11 },
@@ -848,19 +868,17 @@ export const cliente: Cliente = {
         { nombre: 'Retail', titulo: 'Tiendas del parque', puntos: ['Escanea el código y cobra.', 'Devoluciones con autorización.', 'Sigue vendiendo sin internet.'],
           vistas: [
             { nombre: 'Caja', pantalla: { ...cajaTienda, lineas: [peluche, polera, botella] } },
-            { nombre: 'En el celular', pantalla: { tipo: 'movil', telefonos: telefonosCaja } },
+            { nombre: 'Venta en POS Pago', pantalla: getnetRetailRubro },
           ] },
         { nombre: 'AABB · Fast Food', titulo: 'Mesones de comida', puntos: ['Combos con opciones y extras.', 'Número de pedido al confirmar el pago.', 'Comandas para cocina y armado.'],
           vistas: [
             { nombre: 'Pedido', pantalla: { ...cajaMeson, lineas: [ { nombre: 'Combo hamburguesa', detalle: 'Sin pepinillos · Bebida 500 ml', cantidad: 1, precio: 8900 }, { nombre: 'Papas fritas', detalle: 'Agrandadas', cantidad: 1, precio: 3500 }, { nombre: 'Helado de mora', cantidad: 2, precio: 2500 } ] } },
-            { nombre: 'Venta por peso', pantalla: { ...cajaMeson, ticket: 'Pedido 52', lineas: [ { nombre: 'Bebida 500 ml', cantidad: 1, precio: 2200 } ],
-              modal: { tipo: 'peso', producto: 'Maní confitado a granel', precioKg: 9800, kilos: 0.35, estable: true } } },
-            { nombre: 'Máquina Getnet', pantalla: getnetMesonRubro },
+            { nombre: 'Venta en POS Pago', pantalla: getnetMesonRubro },
           ] },
         { nombre: 'Restaurante', titulo: 'Salón y terraza', puntos: ['Plano del salón y la terraza.', 'Tiempo desde que se sirvió cada mesa.', 'Precuenta y propina aparte.'],
           vistas: [
             { nombre: 'Salón', pantalla: planoRubro },
-            { nombre: 'Máquina Getnet', pantalla: getnetSalonRubro },
+            { nombre: 'Venta en POS Pago', pantalla: getnetSalonRubro },
           ] },
         { nombre: 'Cocina', titulo: 'Cocina', puntos: ['En pantalla o con comandas impresas.', 'Cada estación recibe solo lo suyo.', 'Respaldo en papel si se corta la red.'],
           vistas: [

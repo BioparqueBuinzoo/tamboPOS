@@ -68,9 +68,9 @@
               <section class="tarjeta pedido">
                 <p class="etiqueta">ESPERANDO TU AUTORIZACIÓN</p>
                 <small>Responde quien llegue primero</small>
-                <strong class="grande">{{ v.descuento }}</strong>
-                <p class="fila"><span>Sobre</span><b>{{ v.sobre | dinero }}</b></p>
-                <p class="fila"><span>Lo pide</span><b>{{ v.pide }}</b></p>
+                <strong class="grande">{{ v.accion }}</strong>
+                @for (x of v.filas; track x.etiqueta) { <p class="fila"><span>{{ x.etiqueta }}</span><b>{{ x.valor }}</b></p> }
+                <small>{{ v.nota }}</small>
                 <div class="responder">
                   <span class="reloj">◷ {{ v.quedan }}</span>
                   <span class="boton">Rechazar</span>
@@ -80,7 +80,6 @@
               <section class="tarjeta">
                 <small>Venta de hoy</small>
                 <b class="cifra-grande">{{ v.ventaHoy }}</b>
-                <small>El descuento lo confirma el motor de beneficios.</small>
               </section>
             </main>
           }

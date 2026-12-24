@@ -15,7 +15,7 @@
     </header>
 
     <div class="texto" #texto [attr.aria-hidden]="enIntro()">
-      <span class="lugar"><b></b>{{ escena().lugar }}</span>
+      <span class="lugar"><b></b>@for (l of [escena().lugar]; track l) { <span class="lugar-texto" animate.enter="lugar-entra">{{ l }}</span> }</span>
       <div class="reloj" aria-hidden="true">{{ reloj() }}</div>
       <div class="caps">
         @for (e of escenas; track e.titulo; let i = $index) {
