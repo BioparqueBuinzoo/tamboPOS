@@ -522,16 +522,16 @@ const solicitud6629: SolicitudTraspaso = {
   compSalida: '0000000000463', compEntrada: '0000000000434', carga: '2026-12-15 11:07:21',
 };
 const lineas6629: VistaSolicitud['lineas'] = [
-  { codigo: 'ABA-SAL-013', articulo: 'MAYONESA REAL KRAFT 48OZ 1.26KG', categoria: '', um: '', solicitada: '6', despachada: '7.56', recepcionada: '7.56' },
-  { codigo: 'ABA-CON-025', articulo: 'PALMITOS EN CONSERVA', categoria: '', um: '', solicitada: '3', despachada: '3.2', recepcionada: '3.2' },
-  { codigo: 'LAC-LEC-005', articulo: 'LECHE EVAPORADA', categoria: '', um: '', solicitada: '4', despachada: '4', recepcionada: '4' },
-  { codigo: 'ABA-ENC-003', articulo: 'PEPINO DULCE CORTE AMERICANO', categoria: '', um: '', solicitada: '3', despachada: '3', recepcionada: '3' },
-  { codigo: 'ABA-ACE-001', articulo: 'ACEITE VEGETAL MARAVILLA', categoria: '', um: '', solicitada: '12', despachada: '12', recepcionada: '12' },
-  { codigo: 'PRO-ART-ASE-001', articulo: 'TOALLA PAPEL CLASICA 23,5G FIBRA LARGA 2X250', categoria: '', um: '', solicitada: '12', despachada: '12', recepcionada: '12' },
-  { codigo: 'UTE-UTE-ASE-003', articulo: 'PAÑOS DE COCINA MICROFIBRA - KARIBU', categoria: '', um: '', solicitada: '10', despachada: '10', recepcionada: '10' },
-  { codigo: 'PRO-ART-ASE-002', articulo: 'TRAPERO MICROFIBRA 50x70cm PREMIUM CON OJAL', categoria: '', um: '', solicitada: '10', despachada: '10', recepcionada: '10' },
-  { codigo: 'EQU-PRO-COR-002', articulo: 'GUANTES VINILO L (KARIBU)', categoria: '', um: '', solicitada: '1', despachada: '1', recepcionada: '1' },
-  { codigo: 'PRO-ART-ASE-026', articulo: 'GUANTES VINILO S   (KARIBU)', categoria: '', um: '', solicitada: '1', despachada: '1', recepcionada: '1' },
+  { codigo: 'ABA-SAL-013', articulo: 'MAYONESA REAL KRAFT 48OZ 1.26KG', categoria: 'ABARROTES', um: 'KG', solicitada: '6', despachada: '7.56', recepcionada: '7.56' },
+  { codigo: 'ABA-CON-025', articulo: 'PALMITOS EN CONSERVA', categoria: 'ABARROTES', um: 'KG', solicitada: '3', despachada: '3.2', recepcionada: '3.2' },
+  { codigo: 'LAC-LEC-005', articulo: 'LECHE EVAPORADA', categoria: 'LÁCTEOS', um: 'UN', solicitada: '4', despachada: '4', recepcionada: '4' },
+  { codigo: 'ABA-ENC-003', articulo: 'PEPINO DULCE CORTE AMERICANO', categoria: 'ABARROTES', um: 'UN', solicitada: '3', despachada: '3', recepcionada: '3' },
+  { codigo: 'ABA-ACE-001', articulo: 'ACEITE VEGETAL MARAVILLA', categoria: 'ABARROTES', um: 'UN', solicitada: '12', despachada: '12', recepcionada: '12' },
+  { codigo: 'PRO-ART-ASE-001', articulo: 'TOALLA PAPEL CLASICA 23,5G FIBRA LARGA 2X250', categoria: 'ARTÍCULOS DE ASEO', um: 'UN', solicitada: '12', despachada: '12', recepcionada: '12' },
+  { codigo: 'UTE-UTE-ASE-003', articulo: 'PAÑOS DE COCINA MICROFIBRA - KARIBU', categoria: 'UTENSILIOS', um: 'UN', solicitada: '10', despachada: '10', recepcionada: '10' },
+  { codigo: 'PRO-ART-ASE-002', articulo: 'TRAPERO MICROFIBRA 50x70cm PREMIUM CON OJAL', categoria: 'ARTÍCULOS DE ASEO', um: 'UN', solicitada: '10', despachada: '10', recepcionada: '10' },
+  { codigo: 'EQU-PRO-COR-002', articulo: 'GUANTES VINILO L (KARIBU)', categoria: 'EQUIPO DE PROTECCIÓN', um: 'CJ', solicitada: '1', despachada: '1', recepcionada: '1' },
+  { codigo: 'PRO-ART-ASE-026', articulo: 'GUANTES VINILO S   (KARIBU)', categoria: 'ARTÍCULOS DE ASEO', um: 'CJ', solicitada: '1', despachada: '1', recepcionada: '1' },
 ];
 const menuTraspasos: Gestion['menu'] = [
   { grupo: 'Inventario', items: [
@@ -567,10 +567,10 @@ const detalle6629: Gestion = {
   vista: { tipo: 'solicitud', solicitud: solicitud6629, observaciones: '', totalLineas: 42, lineas: lineas6629,
     eventos: [
       { estado: 'ABIERTA', fecha: '12-12-2026 13:27', usuario: 'USUARIO 190' },
-      { estado: 'ENVIADA' },
-      { estado: 'EN PROCESO' },
+      { estado: 'ENVIADA', fecha: '12-12-2026 13:29', usuario: 'USUARIO 190' },
+      { estado: 'EN PROCESO', fecha: '12-12-2026 13:41', usuario: 'USUARIO 162' },
       { estado: 'DESPACHADA', fecha: '12-12-2026 13:54', usuario: 'USUARIO 162' },
-      { estado: 'RECEPCIONADA' },
+      { estado: 'RECEPCIONADA', fecha: '15-12-2026 11:07', usuario: 'USUARIO 190' },
     ] },
 };
 
@@ -814,13 +814,12 @@ export const cliente: Cliente = {
     dinero: {
       antetitulo: 'Dinero',
       titulo: 'Sabes dónde está cada peso, de cada caja al cierre.',
-      texto: 'El cierre es ciego, los comprobantes externos van aparte y solo Finanzas ve las diferencias.',
+      texto: 'El cierre es ciego y solo Finanzas ve las diferencias.',
       pasos: [
         { titulo: 'Cierre ciego', texto: 'El cajero declara el efectivo que contó sin ver el monto esperado.' },
-        { titulo: 'Comprobantes externos', texto: 'Los pagos con terminal externo durante un corte se informan con su número y no suman efectivo.' },
         { titulo: 'Revisión de Finanzas', texto: 'Finanzas compara lo esperado con lo declarado y ve el faltante o sobrante de cada turno.' },
       ],
-      ejemplo: { fondo: 20000, ventasEfectivo: 68950, retiros: 40000, externos: 9990, declarado: 48450 },
+      ejemplo: { fondo: 20000, ventasEfectivo: 68950, retiros: 40000, declarado: 48450 },
     },
 
     tablero: {

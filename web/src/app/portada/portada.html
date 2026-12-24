@@ -74,13 +74,6 @@
             }
             @case (1) {
               <div class="mini" animate.enter="entra">
-                <p class="mini-titulo">Comprobantes externos</p>
-                <p class="mini-fila"><span>Pago offline · 000123</span><b class="cifra">{{ c.dinero.ejemplo.externos | dinero }}</b></p>
-                <p class="mini-nota">Se informa aparte. No suma al efectivo esperado del cajón.</p>
-              </div>
-            }
-            @case (2) {
-              <div class="mini" animate.enter="entra">
                 <p class="mini-titulo">Revisión de Finanzas</p>
                 <p class="mini-fila"><span>Fondo inicial</span><b class="cifra">{{ c.dinero.ejemplo.fondo | dinero }}</b></p>
                 <p class="mini-fila"><span>Ventas en efectivo</span><b class="cifra">{{ c.dinero.ejemplo.ventasEfectivo | dinero }}</b></p>
