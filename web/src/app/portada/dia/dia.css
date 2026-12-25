@@ -27,13 +27,13 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 30px -14px rgb(0 0 0 / 0.7);
   transition: opacity 240ms var(--guia-ease), transform 240ms var(--guia-ease), filter 240ms var(--guia-ease);
 }
-/* La capa que se va sale más rápido que la que entra. */
-.guia-dia[data-modo='quieto'] .guia-saltar,
-.guia-dia[data-modo='avanza'] .guia-quieto {
+/* Cada modo muestra una sola capa; la que se va sale más rápido que la que entra. */
+.guia-dia:not([data-modo='quieto']) .guia-quieto,
+.guia-dia:not([data-modo='avanza']) .guia-saltar:not(.guia-volver),
+.guia-dia:not([data-modo='final']) .guia-volver {
   opacity: 0; transform: translateY(6px) scale(0.97); filter: blur(3px); pointer-events: none;
-  transition-duration: 150ms;
+  visibility: hidden; transition: opacity 150ms, transform 150ms, filter 150ms, visibility 0s linear 150ms;
 }
-.guia-dia[data-modo='quieto'] .guia-saltar { visibility: hidden; transition: opacity 150ms, transform 150ms, filter 150ms, visibility 0s linear 150ms; }
 
 .guia-saltar { cursor: pointer; padding-right: 0.45rem; }
 .guia-saltar .flecha {
@@ -47,6 +47,7 @@
 @media (hover: hover) and (pointer: fine) {
   .guia-saltar:hover { background: rgb(6 24 20 / 0.88); }
   .guia-saltar:hover .flecha { transform: translateX(2px); }
+  .guia-volver:hover .flecha { transform: translateY(-2px); }
 }
 
 /* Ratón con la rueda que baja */

@@ -7,10 +7,14 @@
       Desplázate para avanzar el día
     </p>
     <button type="button" class="guia-capa guia-saltar" (click)="saltarDia()"
-            [attr.aria-hidden]="!enDia()" [attr.tabindex]="enDia() ? null : -1"
+            [attr.aria-hidden]="!enDia() || modoGuia() === 'final'" [attr.tabindex]="enDia() && modoGuia() !== 'final' ? null : -1"
             (pointerenter)="guiaFija.set(true)" (pointerleave)="guiaFija.set(false)"
             (focus)="guiaFija.set(true)" (blur)="guiaFija.set(false)">
       Salta el día completo <span class="flecha" aria-hidden="true">»</span>
+    </button>
+    <button type="button" class="guia-capa guia-saltar guia-volver" (click)="volverAlInicio()"
+            [attr.aria-hidden]="!enDia() || modoGuia() !== 'final'" [attr.tabindex]="enDia() && modoGuia() === 'final' ? null : -1">
+      Volver al inicio del día <span class="flecha" aria-hidden="true">↑</span>
     </button>
   </div>
   <div class="escena">

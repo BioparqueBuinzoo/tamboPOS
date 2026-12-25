@@ -114,7 +114,11 @@ export class Dia {
   protected readonly enDia = signal(true);
   private readonly quieto = signal(false);
   protected readonly guiaFija = signal(false);
-  protected readonly modoGuia = computed(() => (this.quieto() && !this.guiaFija() ? 'quieto' : 'avanza'));
+  protected readonly modoGuia = computed(() => {
+    // En la última escena del día solo se ofrece volver al inicio.
+    if (this.indice() === this.escenas.length - 1) return 'final';
+    return this.quieto() && !this.guiaFija() ? 'quieto' : 'avanza';
+  });
   /** La caja de portada se ve solo arriba; al empezar a bajar la reemplaza el primer paso (el inicio de sesión). */
   private readonly enPortada = signal(true);
   protected readonly fotograma = computed(() => {
@@ -235,6 +239,13 @@ export class Dia {
   protected saltarDia() {
     const seccion = this.seccion().nativeElement;
     const top = scrollY + seccion.getBoundingClientRect().bottom;
+    scrollTo({ top, behavior: 'instant' });
+  }
+
+  /** Vuelve al inicio del día: la primera escena (8:00). */
+  protected volverAlInicio() {
+    const seccion = this.seccion().nativeElement;
+    const top = scrollY + seccion.getBoundingClientRect().top + ALTO_INTRO * innerHeight;
     scrollTo({ top, behavior: 'instant' });
   }
 
